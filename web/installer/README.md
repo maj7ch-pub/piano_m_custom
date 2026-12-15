@@ -1,9 +1,10 @@
-# LUMI Keys web installer
+# ROLI Piano M web installer
 
-A page that installs a firmware package on a LUMI Keys (the BLOCK or the
-Piano M) from Chrome or Edge, over USB through Web MIDI with SysEx, or over
-Bluetooth through Web Bluetooth, and loads a LittleFoot script over USB. It is
-plain HTML and JavaScript with no build step and no server side.
+A page that installs a firmware package on a Piano M or a LUMI Keys BLOCK
+(the same keyboard under its former name) from Chrome or Edge, over USB
+through Web MIDI with SysEx, or over Bluetooth through Web Bluetooth, and
+loads a LittleFoot script over USB. It is plain HTML and JavaScript with no
+build step and no server side.
 
 ## Installing a package
 

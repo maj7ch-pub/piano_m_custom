@@ -39,7 +39,7 @@ COPY = {"docs/manual/img/": (), "web/installer/": ("README.md", "package.json", 
 # The product's own tabs, under the site's header. web/installer/index.html has them too.
 NAV = [("", "Overview"), ("web/installer/", "Installer"), ("docs/manual/", "Manual"),
        ("changes/", "Changes")]
-PRODUCT = "LUMI Keys firmware"  # its name in the breadcrumbs: maj7.ch's project registry
+PRODUCT = "ROLI Piano M"  # its name in the breadcrumbs: maj7.ch's project registry
 PROJECT = "piano-m-custom"  # its id there
 PACKAGES = "packages/"  # where the site serves the packages
 PACKAGE_SHA256 = {f"lumi-app-only-{r[0]}.syx": r[-1] for r in RELEASES}
@@ -228,7 +228,7 @@ def render(site, md, source, page):
                 elif child.type == "image":
                     child.attrSet("src", site.link(source, page, child.attrGet("src")))
     body = md.renderer.render(tokens, md.options, {})
-    site_name = "LUMI Keys firmware, inofficial"
+    site_name = "ROLI Piano M firmware, inofficial"
     full = site_name if page == "index.html" else f"{title or source} · {site_name}"
     here = page[:-len("index.html")] if page.endswith("index.html") else page
     current = ' aria-current="page"'

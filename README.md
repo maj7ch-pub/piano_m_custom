@@ -1,12 +1,12 @@
-# LUMI Keys firmware, inofficial
+# ROLI Piano M firmware, inofficial
 
-Open-source firmware for the main processor of ROLI's **LUMI Keys BLOCK** and
-**Piano M**: the part that reads the keys, lights them and speaks MIDI. It is
-a rewrite in C of ROLI's firmware 1.3.9, with its bugs fixed; v2 adds a new
-velocity response and a script whose settings you change on the keyboard
-itself.
+Open-source firmware for the main processor of ROLI's **Piano M**, formerly
+called the **LUMI Keys BLOCK**: the part that reads the keys, lights them and
+speaks MIDI. It is a rewrite in C of ROLI's firmware 1.3.9, with its bugs
+fixed; v2 adds a new velocity response and a script whose settings you change
+on the keyboard itself.
 
-Not made, supported or endorsed by ROLI. LUMI Keys, Piano M and BLOCKS are
+Not made, supported or endorsed by ROLI. Piano M, LUMI Keys and BLOCKS are
 ROLI's names. Installing firmware can go wrong; you do so at your own risk.
 
 ## The two firmwares

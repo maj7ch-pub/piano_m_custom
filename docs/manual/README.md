@@ -1,6 +1,6 @@
 # Settings on the keyboard: the manual
 
-Our LittleFoot script lets you change how a LUMI Keys BLOCK or Piano M plays
+Our LittleFoot script lets you change how a Piano M or LUMI Keys BLOCK plays
 on the keyboard itself, without a computer. It is built into firmware
 c2.0.0-inofficial; on c1.4.0-inofficial and on ROLI's 1.3.9, load the
 original script with step 4 of the [installer page](../../web/installer/).
