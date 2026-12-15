@@ -67,7 +67,10 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web/installer
 ```
 
 Open `http://localhost:8000/` in Chrome. Browsers allow Web MIDI and Web
-Bluetooth only on https:// or localhost pages.
+Bluetooth only on https:// or localhost pages. The page takes its look, and
+maj7.ch's header and footer, from `https://maj7.ch/maj7.css` and
+`https://maj7.ch/maj7.js`; without them it still works, unstyled. Its links
+to the other pages and the packages work on the website only.
 
 ## Tests
 

@@ -5,19 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>LUMI Keys firmware installer</title>
-<!-- maj7.ch's shared look (--maj7-* colours and fonts): its full address, as a copy of the page
-     may be served anywhere, and no integrity=, as the file changes in place. -->
+<!-- maj7.ch's shared look (--maj7-* colours and fonts) and its header and footer elements: their
+     full addresses, as a copy of the page may be served anywhere, and no integrity=, as the files
+     change in place. The script is a classic one in <head>, so the header renders with the page. -->
 <link rel="stylesheet" href="https://maj7.ch/maj7.css">
+<script src="https://maj7.ch/maj7.js"></script>
 <style>
   :root { --ok: #4cc38a; --warn: #f0a845; --error: #ff6b6b;
           --rule: color-mix(in srgb, var(--maj7-muted) 30%, transparent); }
-  body { font-size: 17px; line-height: 1.55; max-width: 46rem; margin: 2rem auto; padding: 0 1.25rem 3rem;
-         accent-color: var(--maj7-accent); }
-  h1 { font-size: 1.9rem; line-height: 1.2; margin-bottom: 0.3rem; }
+  /* <body> spans the window, for maj7.ch's header and footer; .page is the product's column. */
+  body { margin: 0; accent-color: var(--maj7-accent); }
+  .page { font-size: 17px; line-height: 1.55; max-width: 52rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+  /* The product's tabs, as scripts/build_site.py makes them on the other pages. */
+  .tabs { display: flex; gap: 1.4rem; flex-wrap: wrap; padding: 0.9rem 0 0; font-family: var(--maj7-sans);
+          font-size: 0.95rem; line-height: 1.6; border-bottom: 1px solid var(--rule); }
+  .tabs a { text-decoration: none; color: var(--maj7-text); padding-bottom: 0.55rem;
+            border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs a:hover { color: var(--maj7-ink); }
+  .tabs a[aria-current=page] { color: var(--maj7-ink); border-bottom-color: var(--maj7-accent); }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 2rem 0 0.3rem; }
   h2 { font-size: 1.3rem; margin-top: 2.2rem; }
   .note { color: var(--maj7-muted); margin-top: 0; }
   li { margin: 0.3rem 0; }
-  a:hover { text-decoration-color: var(--maj7-accent); }
+  .page a:hover { text-decoration-color: var(--maj7-accent); }
   label, legend, select, dl, summary, .row, .status { font-family: var(--maj7-sans); }
   code { font-size: 0.85em; background: color-mix(in srgb, var(--maj7-muted) 14%, transparent); padding: 0.1em 0.35em; border-radius: 3px; overflow-wrap: anywhere; }
   code.command { display: block; width: fit-content; max-width: 100%; margin: 0.3rem 0; padding: 0.3em 0.6em; user-select: all; }
@@ -40,8 +50,16 @@
   .status[data-kind=error] { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
   #log { font: 12px/1.4 ui-monospace, Menlo, monospace; max-height: 14rem; overflow: auto; white-space: pre-wrap; background: var(--maj7-bg-low); border: 1px solid var(--rule); color: var(--maj7-text); padding: 0.6rem; }
 </style>
+<!-- A module: it runs once the page is parsed, as at the end of <body>. -->
+<script type="module" src="app.js"></script>
 </head>
 <body data-state="idle">
+<maj7-header project="piano-m-custom">
+  <a href="../../">LUMI Keys firmware</a>
+  <a href="./" aria-current="page">Installer</a>
+</maj7-header>
+<div class="page">
+<nav class="tabs" aria-label="LUMI Keys firmware"><a href="../../">Overview</a> <a href="./" aria-current="page">Installer</a> <a href="../../docs/manual/">Manual</a> <a href="../../changes/">Changes</a></nav>
 <h1>LUMI Keys firmware installer</h1>
 <p class="note">Unofficial; not made or supported by ROLI. For the LUMI Keys Block and the Piano M, over USB or Bluetooth.</p>
 
@@ -68,6 +86,9 @@
 </ul>
 
 <h2>1. Choose the firmware package</h2>
+<p>Download one first: <a href="../../packages/lumi-app-only-c2.0.0-inofficial.syx" download>c2.0.0-inofficial</a> (v2)
+  or <a href="../../packages/lumi-app-only-c1.4.0-inofficial.syx" download>c1.4.0-inofficial</a> (fixed stock).
+  The <a href="../../#the-two-firmwares">overview</a> says how they differ.</p>
 <div class="row"><input type="file" id="package" accept=".syx"></div>
 <dl id="package-info" hidden>
   <dt>Version line</dt><dd id="info-version"></dd>
@@ -159,7 +180,8 @@
   <summary>Log</summary>
   <pre id="log"></pre>
 </details>
+</div>
 
-<script type="module" src="app.js"></script>
+<maj7-footer></maj7-footer>
 </body>
 </html>

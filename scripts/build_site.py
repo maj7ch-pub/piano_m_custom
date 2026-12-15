@@ -1,16 +1,22 @@
-"""Build the website: the README, CHANGES.md, the manual and the installer page.
+"""Build the website: the README, CHANGES.md, the manual, the installer page and the packages.
 
-    python3 scripts/build_site.py [--output _site]
+    python3 scripts/build_site.py [--output _site] [--packages release]
 
 Needs markdown-it-py (pip install markdown-it-py). site.json, at the top of the tree, names
-the repository and the site's address.
+the repository and the site's address. --packages is the directory scripts/build_release.py
+wrote: the site serves the two packages from packages/, and the build stops unless both are
+there and equal to the published ones (build_release.py's sha256s).
 
 Every link the site makes to itself is relative, so the same files work at any address and
-under any path: on GitHub Pages, and behind a proxy that serves them under another path.
-Links to the site's own address become relative too; links to the source go to the
-repository on GitHub. A link to a file that does not exist stops the build.
+under any path: maj7.ch serves them under /piano-m-custom/. Links to the site's own address
+become relative too; links to the source go to the repository on GitHub. A link to a file
+that does not exist stops the build.
+
+Every page loads maj7.ch's shared stylesheet and header script by their full addresses, starts
+with <maj7-header> (the site's header, and the page's breadcrumbs) and ends with <maj7-footer>.
 """
 import argparse
+import hashlib
 import html
 import json
 import posixpath
@@ -22,27 +28,40 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from build_release import RELEASES  # noqa: E402  (version, ..., package sha256)
+
 # Every page is a directory's index.html, linked as 'dir/': static hosts that hide '.html'
-# (Cloudflare redirects /x.html to /x) then serve each link with 200, as GitHub Pages does.
+# (Cloudflare redirects /x.html to /x) then serve each link with 200.
 PAGES = {"README.md": "index.html", "CHANGES.md": "changes/index.html",
          "docs/manual/README.md": "docs/manual/index.html"}
 COPY = {"docs/manual/img/": (), "web/installer/": ("README.md", "package.json", "test/")}
-NAV = [("", "Home"), ("web/installer/", "Installer"), ("docs/manual/", "Manual"),
+# The product's own tabs, under the site's header. web/installer/index.html has them too.
+NAV = [("", "Overview"), ("web/installer/", "Installer"), ("docs/manual/", "Manual"),
        ("changes/", "Changes")]
+PRODUCT = "LUMI Keys firmware"  # its name in the breadcrumbs: maj7.ch's project registry
+PROJECT = "piano-m-custom"  # its id there
+PACKAGES = "packages/"  # where the site serves the packages
+PACKAGE_SHA256 = {f"lumi-app-only-{r[0]}.syx": r[-1] for r in RELEASES}
 
-# maj7.ch's shared look: colours, fonts and base styles as --maj7-* variables. Always its full
-# address, since a copy of the site may be served anywhere; never with integrity=, since the
-# file changes in place. STYLE below comes after it and keeps the layout.
+# maj7.ch's shared look (colours, fonts and base styles as --maj7-* variables) and its header
+# and footer elements. Always their full addresses, since a copy of the site may be served
+# anywhere; never with integrity=, since the files change in place. The script is a classic
+# one in <head>, so the header renders with the page. STYLE below comes after the stylesheet.
 MAJ7_CSS = "https://maj7.ch/maj7.css"
+MAJ7_JS = "https://maj7.ch/maj7.js"
 
+# <body> spans the window, for maj7.ch's header and footer; .page is the product's column.
 STYLE = """
-  body { font-size: 17px; line-height: 1.6; max-width: 52rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
-  nav { display: flex; gap: 1.4rem; flex-wrap: wrap; padding: 1rem 0; font-family: var(--maj7-sans);
-        font-size: 0.95rem; border-bottom: 1px solid color-mix(in srgb, var(--maj7-muted) 30%, transparent); }
-  nav a { text-decoration: none; color: var(--maj7-text); }
-  nav a:hover { color: var(--maj7-ink); }
-  nav a[aria-current=page] { color: var(--maj7-accent); }
-  a:hover { text-decoration-color: var(--maj7-accent); }
+  body { margin: 0; }
+  .page { font-size: 17px; line-height: 1.6; max-width: 52rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+  .tabs { display: flex; gap: 1.4rem; flex-wrap: wrap; padding: 0.9rem 0 0; font-family: var(--maj7-sans);
+          font-size: 0.95rem; border-bottom: 1px solid color-mix(in srgb, var(--maj7-muted) 30%, transparent); }
+  .tabs a { text-decoration: none; color: var(--maj7-text); padding-bottom: 0.55rem;
+            border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs a:hover { color: var(--maj7-ink); }
+  .tabs a[aria-current=page] { color: var(--maj7-ink); border-bottom-color: var(--maj7-accent); }
+  .page a:hover { text-decoration-color: var(--maj7-accent); }
   h1 { font-size: 2rem; line-height: 1.2; margin: 2rem 0 1rem; }
   h2 { font-size: 1.4rem; line-height: 1.3; margin-top: 2.4rem; }
   h3 { font-size: 1.15rem; margin-top: 1.8rem; }
@@ -56,7 +75,7 @@ STYLE = """
   pre { background: var(--maj7-bg-low); border: 1px solid color-mix(in srgb, var(--maj7-muted) 22%, transparent);
         padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
   pre code { background: none; padding: 0; }
-  footer { margin-top: 3rem; padding-top: 1rem; font-family: var(--maj7-sans); font-size: 0.9rem;
+  .page > footer { margin-top: 3rem; padding-top: 1rem; font-family: var(--maj7-sans); font-size: 0.9rem;
            color: var(--maj7-muted); border-top: 1px solid color-mix(in srgb, var(--maj7-muted) 30%, transparent); }
 """
 
@@ -69,13 +88,20 @@ TEMPLATE = """<!doctype html>
 <meta name="generator" content="piano_m_custom scripts/build_site.py">
 <title>{title}</title>
 <link rel="stylesheet" href="{maj7_css}">
+<script src="{maj7_js}"></script>
 <style>{style}</style>
 </head>
 <body>
-<nav>{nav}</nav>
+<maj7-header project="{project}">
+{crumbs}
+</maj7-header>
+<div class="page">
+<nav class="tabs" aria-label="{product}">{nav}</nav>
 <main>
 {body}</main>
-<footer>Source, packages and issues: <a href="{repo}">{repo_name}</a></footer>
+<footer>Source and issues: <a href="{repo}">{repo_name}</a></footer>
+</div>
+<maj7-footer></maj7-footer>
 </body>
 </html>
 """
@@ -96,15 +122,16 @@ def relative(from_page, target):
 
 
 class Site:
-    def __init__(self, root):
+    def __init__(self, root, packages):
         self.root = root
         config = json.loads((root / "site.json").read_text())
         self.repo = config["repo_url"].rstrip("/")
         self.branch = config.get("branch", "main")
         self.urls = [config["site_url"].rstrip("/")]
         m = re.fullmatch(r"https://github\.com/([\w.-]+)/([\w.-]+)", self.repo)
-        if m:  # GitHub Pages' own address for the repository
+        if m:  # GitHub Pages' address for the repository: there is no such site, so never link it
             self.urls.append(f"https://{m.group(1).lower()}.github.io/{m.group(2)}")
+        self.packages = packages  # site path -> the package file to copy there
         self.copied = set()
         for top, skip in COPY.items():
             for f in sorted((root / top).rglob("*")):
@@ -132,7 +159,7 @@ class Site:
     def exists(self, site_path):
         if site_path == "" or site_path.endswith("/"):
             return (site_path + "index.html") in self.copied or (site_path + "index.html") in PAGES.values()
-        return site_path in self.copied or site_path in PAGES.values()
+        return site_path in self.copied or site_path in PAGES.values() or site_path in self.packages
 
     def link(self, source, page, href):
         """The site's URL for a link in the Markdown file source, rendered as the site file page."""
@@ -199,17 +226,37 @@ def render(site, md, source, page):
     current = ' aria-current="page"'
     nav = " ".join(f'<a href="{html.escape(relative(page, t))}"{current if t == here else ""}>{n}</a>'
                    for t, n in NAV)
-    return TEMPLATE.format(title=html.escape(full), maj7_css=MAJ7_CSS, style=STYLE, nav=nav, body=body,
+    # The breadcrumbs after maj7.ch's own: the product's top page, then this page.
+    trail = [("", PRODUCT)] + [(t, n) for t, n in NAV if t and t == here]
+    crumbs = "\n".join(f'  <a href="{html.escape(relative(page, t))}"{current if t == here else ""}>'
+                       f"{html.escape(n)}</a>" for t, n in trail)
+    return TEMPLATE.format(title=html.escape(full), maj7_css=MAJ7_CSS, maj7_js=MAJ7_JS, style=STYLE,
+                           project=PROJECT, product=html.escape(PRODUCT), crumbs=crumbs, nav=nav, body=body,
                            repo=html.escape(site.repo), repo_name=html.escape(site.repo.split("://")[1]))
+
+
+def packages(directory):
+    """The site path and file of each published package in directory, checked byte for byte."""
+    found = {}
+    for name, want in PACKAGE_SHA256.items():
+        f = directory / name
+        if not f.is_file():
+            sys.exit(f"No {f}: give --packages the directory scripts/build_release.py wrote")
+        if hashlib.sha256(f.read_bytes()).hexdigest() != want:
+            sys.exit(f"{f} is not the published package (sha256 {want[:16]}...)")
+        found[PACKAGES + name] = f
+    return found
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output", type=Path, default=ROOT / "_site", help="a new or empty directory")
+    parser.add_argument("--packages", type=Path, default=ROOT / "release",
+                        help="the directory with the two packages (default: release/, build_release.py's)")
     args = parser.parse_args()
     if args.output.exists() and any(args.output.iterdir()):
         sys.exit(f"{args.output} is not empty")
-    site = Site(ROOT)
+    site = Site(ROOT, packages(args.packages))
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     pages = {}
     try:
@@ -221,11 +268,12 @@ def main():
         out = args.output / page
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text)
-    for rel in sorted(site.copied):
+    copies = {rel: ROOT / rel for rel in site.copied} | site.packages
+    for rel, source in sorted(copies.items()):
         out = args.output / rel
         out.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / rel, out)
-    print(f"{len(pages)} pages and {len(site.copied)} files into {args.output}")
+        shutil.copyfile(source, out)
+    print(f"{len(pages)} pages, {len(site.copied)} files and {len(site.packages)} packages into {args.output}")
 
 
 if __name__ == "__main__":

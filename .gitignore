@@ -7,6 +7,6 @@ replacement/build/
 release/
 _site/
 
-# ROLI's update and firmware packages are not part of the source: packages are release downloads.
+# ROLI's update and firmware packages are not part of the source: the packages are downloads on the website.
 *.syx
 *.zip

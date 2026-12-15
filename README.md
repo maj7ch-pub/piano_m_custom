@@ -13,10 +13,11 @@ ROLI's names. Installing firmware can go wrong; you do so at your own risk.
 
 | Package | What it is |
 |---|---|
-| `lumi-app-only-c1.4.0-inofficial.syx` | **Fixed stock.** ROLI's 1.3.9, rebuilt from this source with the bugs we found fixed, and ROLI's own built-in script. |
-| `lumi-app-only-c2.0.0-inofficial.syx` | **v2.** The same fixes, plus a new velocity response and our script built in, with settings on the keyboard (see the [manual](docs/manual/)). |
+| [`lumi-app-only-c1.4.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/lumi-app-only-c1.4.0-inofficial.syx) | **Fixed stock.** ROLI's 1.3.9, rebuilt from this source with the bugs we found fixed, and ROLI's own built-in script. |
+| [`lumi-app-only-c2.0.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/lumi-app-only-c2.0.0-inofficial.syx) | **v2.** The same fixes, plus a new velocity response and our script built in, with settings on the keyboard (see the [manual](docs/manual/)). |
 
-Download them from the [releases](https://github.com/maj7ch-pub/piano_m_custom/releases).
+Download a package by its name. The packages are on the website only; the
+repository holds the source.
 [CHANGES.md](CHANGES.md) lists what each changes from ROLI's 1.3.9.
 
 Both packages replace only the application of the keyboard's main processor.
@@ -33,7 +34,7 @@ Open the installer page, **<https://maj7.ch/piano-m-custom/web/installer/>**, in
 Edge on macOS, Windows or ChromeOS, or in Chrome on Android. Safari, Firefox,
 iPhone and iPad cannot install: they have no Web MIDI or no Web Bluetooth.
 
-1. Choose the package.
+1. Choose the package you downloaded.
 2. Connect: a USB cable, or Bluetooth.
 3. Install. The transfer takes about half a minute; then the keyboard
    restarts and copies the new firmware for about 15 to 20 seconds, with only
@@ -90,8 +91,11 @@ ROLI's and not part of this repository; ROLI's apps download it (in
 
 The update supplies ROLI's application, against which the build checks its
 own start-up, the packages' header lines and, for c1.4.0-inofficial, ROLI's
-built-in script. Built with clang 20.1.7 and zig 0.16.0, both packages come
-out byte for byte as released; the script says whether yours do.
+built-in script. c2.0.0-inofficial also needs our script compiled,
+`replacement/littlefoot/CustomRoliPianoM.bin`, which this repository does not
+hold: it has the source only. Built with clang 20.1.7 and zig 0.16.0, the
+packages come out byte for byte as published; the script says whether yours
+do.
 
 [replacement/](replacement/) describes the source, its switches and its tests.
 [web/installer/README.md](web/installer/README.md) describes the page and its tests.

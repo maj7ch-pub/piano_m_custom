@@ -3,8 +3,7 @@
 C source of the application for the main processor (an STM32F446) of the LUMI
 Keys BLOCK and the Piano M. It reproduces ROLI's application 1.3.9 module by
 module, its defects included, and fixes those defects behind switches. It
-contains no ROLI firmware, decompiled code, vendor HAL or binary blobs, except
-`littlefoot/CustomRoliPianoM.bin`, our script compiled.
+contains no ROLI firmware, decompiled code, vendor HAL or binary blobs.
 
 Comments name the addresses of the ROLI routines and tables each piece
 reproduces, and some point to research notes that are not published.
@@ -23,7 +22,8 @@ reproduces, and some point to research notes that are not published.
   `test_fix_*.c` per group of fixes.
 - `tools/`: the image build (`build_application.py`) and the test runners.
 - `littlefoot/`: the two scripts: `CustomRoliPianoM.littlefoot` (v2's, built
-  into c2.0.0-inofficial; `CustomRoliPianoM.bin` is it compiled) and
+  into c2.0.0-inofficial as `CustomRoliPianoM.bin`, compiled, which this
+  repository does not hold) and
   `CustomRoliPianoM.cubic.littlefoot` (the original, with the velocity curve in
   the script).
 - `m1/`: an early minimal application (clocks, the link's heartbeat, the
