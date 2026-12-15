@@ -13,17 +13,22 @@
 <style>
   :root { --ok: #4cc38a; --warn: #f0a845; --error: #ff6b6b;
           --rule: color-mix(in srgb, var(--maj7-muted) 30%, transparent); }
-  /* <body> spans the window, for maj7.ch's header and footer; .page is the product's column. */
+  /* <body> spans the window, for maj7.ch's header and footer. .page is maj7.ch's site column, the
+     header's, so the tabs and the text start at the brand's left edge; the tabs span it, and
+     <main>, the reading column, stays at 52rem, left-aligned. As scripts/build_site.py does. */
   body { margin: 0; accent-color: var(--maj7-accent); }
-  .page { font-size: 17px; line-height: 1.55; max-width: 52rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
-  /* The product's tabs, as scripts/build_site.py makes them on the other pages. */
-  .tabs { display: flex; gap: 1.4rem; flex-wrap: wrap; padding: 0.9rem 0 0; font-family: var(--maj7-sans);
-          font-size: 0.95rem; line-height: 1.6; border-bottom: 1px solid var(--rule); }
-  .tabs a { text-decoration: none; color: var(--maj7-text); padding-bottom: 0.55rem;
+  .page { max-width: var(--maj7-page-width, 1536px); margin: 0 auto; box-sizing: border-box;
+          padding: 0 var(--maj7-page-gutter, clamp(16px, 4vw, 48px)) 3rem; font-size: 17px; line-height: 1.55; }
+  .page > main { max-width: 52rem; padding-top: 8px; }
+  /* The product's tabs, the same in every product on maj7.ch. */
+  .tabs { display: flex; flex-wrap: wrap; gap: 0 1.4rem; padding: 14px 0 0; font-family: var(--maj7-sans);
+          font-size: 15px; line-height: 1.5; letter-spacing: 0.02em; border-bottom: 1px solid var(--rule); }
+  .tabs a { color: var(--maj7-text); text-decoration: none; padding-bottom: 10px;
             border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs a:hover { color: var(--maj7-ink); }
-  .tabs a[aria-current=page] { color: var(--maj7-ink); border-bottom-color: var(--maj7-accent); }
-  h1 { font-size: 1.9rem; line-height: 1.2; margin: 2rem 0 0.3rem; }
+  .tabs a[aria-current=page] { color: var(--maj7-accent); border-bottom-color: var(--maj7-accent); }
+  h1 { font-family: var(--maj7-serif); font-style: italic; font-weight: 400; font-size: 2.2rem; line-height: 1.2;
+       margin: 1.6rem 0 0.3rem; }
   h2 { font-size: 1.3rem; margin-top: 2.2rem; }
   .note { color: var(--maj7-muted); margin-top: 0; }
   li { margin: 0.3rem 0; }
@@ -60,6 +65,7 @@
 </maj7-header>
 <div class="page">
 <nav class="tabs" aria-label="LUMI Keys firmware"><a href="../../">Overview</a> <a href="./" aria-current="page">Installer</a> <a href="../../docs/manual/">Manual</a> <a href="../../changes/">Changes</a></nav>
+<main>
 <h1>LUMI Keys firmware installer</h1>
 <p class="note">Unofficial; not made or supported by ROLI. For the LUMI Keys Block and the Piano M, over USB or Bluetooth.</p>
 
@@ -180,6 +186,7 @@
   <summary>Log</summary>
   <pre id="log"></pre>
 </details>
+</main>
 </div>
 
 <maj7-footer></maj7-footer>

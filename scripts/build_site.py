@@ -51,18 +51,26 @@ PACKAGE_SHA256 = {f"lumi-app-only-{r[0]}.syx": r[-1] for r in RELEASES}
 MAJ7_CSS = "https://maj7.ch/maj7.css"
 MAJ7_JS = "https://maj7.ch/maj7.js"
 
-# <body> spans the window, for maj7.ch's header and footer; .page is the product's column.
+# <body> spans the window, for maj7.ch's header and footer. .page is maj7.ch's site column, the
+# header's (--maj7-page-width and --maj7-page-gutter, from maj7.css; the fallbacks are their
+# values), so the tabs and the text start at the brand's and the breadcrumbs' left edge. The
+# tabs and the footer line span it; <main>, the reading column, stays at 52rem, left-aligned.
+# The tabs look the same in every product on maj7.ch.
 STYLE = """
   body { margin: 0; }
-  .page { font-size: 17px; line-height: 1.6; max-width: 52rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
-  .tabs { display: flex; gap: 1.4rem; flex-wrap: wrap; padding: 0.9rem 0 0; font-family: var(--maj7-sans);
-          font-size: 0.95rem; border-bottom: 1px solid color-mix(in srgb, var(--maj7-muted) 30%, transparent); }
-  .tabs a { text-decoration: none; color: var(--maj7-text); padding-bottom: 0.55rem;
+  .page { max-width: var(--maj7-page-width, 1536px); margin: 0 auto; box-sizing: border-box;
+          padding: 0 var(--maj7-page-gutter, clamp(16px, 4vw, 48px)) 3rem; font-size: 17px; line-height: 1.6; }
+  .page > main { max-width: 52rem; padding-top: 8px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0 1.4rem; padding: 14px 0 0; font-family: var(--maj7-sans);
+          font-size: 15px; line-height: 1.5; letter-spacing: 0.02em;
+          border-bottom: 1px solid color-mix(in srgb, var(--maj7-muted) 30%, transparent); }
+  .tabs a { color: var(--maj7-text); text-decoration: none; padding-bottom: 10px;
             border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs a:hover { color: var(--maj7-ink); }
-  .tabs a[aria-current=page] { color: var(--maj7-ink); border-bottom-color: var(--maj7-accent); }
+  .tabs a[aria-current=page] { color: var(--maj7-accent); border-bottom-color: var(--maj7-accent); }
   .page a:hover { text-decoration-color: var(--maj7-accent); }
-  h1 { font-size: 2rem; line-height: 1.2; margin: 2rem 0 1rem; }
+  h1 { font-family: var(--maj7-serif); font-style: italic; font-weight: 400; font-size: 2.2rem; line-height: 1.2;
+       margin: 1.6rem 0 0.8rem; }
   h2 { font-size: 1.4rem; line-height: 1.3; margin-top: 2.4rem; }
   h3 { font-size: 1.15rem; margin-top: 1.8rem; }
   img { max-width: 100%; height: auto; border-radius: 6px; }
