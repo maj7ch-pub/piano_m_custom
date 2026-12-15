@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LUMI Keys firmware installer</title>
+<!-- maj7.ch's shared look (--maj7-* colours and fonts): its full address, as the page is also
+     served on github.io, and no integrity=, as the file changes in place. -->
+<link rel="stylesheet" href="https://maj7.ch/maj7.css">
+<style>
+  :root { --ok: #4cc38a; --warn: #f0a845; --error: #ff6b6b;
+          --rule: color-mix(in srgb, var(--maj7-muted) 30%, transparent); }
+  body { font-size: 17px; line-height: 1.55; max-width: 46rem; margin: 2rem auto; padding: 0 1.25rem 3rem;
+         accent-color: var(--maj7-accent); }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.3rem; margin-top: 2.2rem; }
+  .note { color: var(--maj7-muted); margin-top: 0; }
+  li { margin: 0.3rem 0; }
+  a:hover { text-decoration-color: var(--maj7-accent); }
+  label, legend, select, dl, summary, .row, .status { font-family: var(--maj7-sans); }
+  code { font-size: 0.85em; background: color-mix(in srgb, var(--maj7-muted) 14%, transparent); padding: 0.1em 0.35em; border-radius: 3px; overflow-wrap: anywhere; }
+  code.command { display: block; width: fit-content; max-width: 100%; margin: 0.3rem 0; padding: 0.3em 0.6em; user-select: all; }
+  button { font: 600 0.95rem var(--maj7-sans); padding: 0.5rem 1.2rem; border-radius: 6px; border: 1px solid var(--maj7-accent); background: var(--maj7-accent); color: var(--maj7-bg); cursor: pointer; }
+  button.secondary { background: transparent; color: var(--maj7-ink); border-color: var(--maj7-muted); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  select, input[type=file] { font: inherit; font-family: var(--maj7-sans); max-width: 100%; }
+  input[type=file]::file-selector-button { font: 600 0.95rem var(--maj7-sans); padding: 0.5rem 1.2rem; margin-right: 0.8rem; border-radius: 6px; border: 1px solid var(--maj7-muted); background: transparent; color: var(--maj7-ink); cursor: pointer; }
+  [hidden] { display: none !important; }
+  fieldset { border: 0; padding: 0; margin: 0.6rem 0; display: flex; gap: 1.4rem; flex-wrap: wrap; }
+  fieldset.stack { flex-direction: column; gap: 0.3rem; }
+  .row { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin: 0.6rem 0; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; font-size: 0.9rem; }
+  dt { color: var(--maj7-muted); }
+  dd { margin: 0; word-break: break-all; }
+  progress { width: 100%; height: 1rem; }
+  .status { padding: 0.7rem 0.9rem; border-left: 4px solid var(--maj7-muted); background: var(--maj7-bg-low); color: var(--maj7-text); min-height: 1.5em; }
+  .status[data-kind=ok] { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .status[data-kind=warn] { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+  .status[data-kind=error] { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
+  #log { font: 12px/1.4 ui-monospace, Menlo, monospace; max-height: 14rem; overflow: auto; white-space: pre-wrap; background: var(--maj7-bg-low); border: 1px solid var(--rule); color: var(--maj7-text); padding: 0.6rem; }
+</style>
+</head>
+<body data-state="idle">
+<h1>LUMI Keys firmware installer</h1>
+<p class="note">Unofficial; not made or supported by ROLI. For the LUMI Keys Block and the Piano M, over USB or Bluetooth.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Use Chrome or Edge on macOS, Windows or ChromeOS, or Chrome on Android (on Linux, Bluetooth only behind a
+    Chrome flag).
+    Safari, Firefox, iPhone and iPad cannot install.</li>
+  <li>Charge the keyboard and switch it on.</li>
+  <li>Quit ROLI Connect, ROLI Dashboard and other apps that talk to the keyboard.
+    On a Mac, ROLI's background "ROLI Hardware Driver" keeps running after they quit. Stop it in Terminal with
+    <code class="command">launchctl bootout gui/$(id -u)/com.roli.roliblocksserver</code>
+    It starts again at your next login or when you open a ROLI app.</li>
+  <li>Over USB: plug in only this keyboard, and disconnect it from Bluetooth. While it is connected over
+    Bluetooth, it answers there instead of over USB.</li>
+  <li>Over Bluetooth: the keyboard must not be connected over Bluetooth to anything else (Audio MIDI Setup,
+    ROLI's apps, a phone or tablet). With more than one keyboard, switch the others off so that you pick the
+    right one in Chrome's list. On a Mac, Chrome needs Bluetooth access the first time
+    (System Settings, Privacy &amp; Security, Bluetooth).</li>
+  <li>Over Bluetooth, if the keyboard is not in Chrome's list: unplug its USB cable from the computer before
+    you press Find keyboard, and run it on its battery. Plugged into a computer, a working keyboard is visible
+    over Bluetooth only during the first minute after switching on.</li>
+  <li>Do not unplug or switch off the keyboard while the firmware is sent, nor during the minute after the restart.</li>
+</ul>
+
+<h2>1. Choose the firmware package</h2>
+<div class="row"><input type="file" id="package" accept=".syx"></div>
+<dl id="package-info" hidden>
+  <dt>Version line</dt><dd id="info-version"></dd>
+  <dt>Firmware</dt><dd id="info-image"></dd>
+  <dt>File</dt><dd id="info-file"></dd>
+</dl>
+
+<h2>2. Connect</h2>
+<fieldset>
+  <legend hidden>Connection</legend>
+  <label><input type="radio" name="transport" value="usb" checked> USB cable</label>
+  <label><input type="radio" name="transport" value="bluetooth"> Bluetooth</label>
+</fieldset>
+<div id="usb-panel">
+  <p class="note">The browser asks once whether this page may control your MIDI devices. The page sends nothing until you press Check, Install or Load script.</p>
+  <div class="row">
+    <button id="connect">Allow MIDI access</button>
+    <span id="connected" hidden>
+      <label for="port">Keyboard port</label>
+      <select id="port"></select>
+    </span>
+  </div>
+</div>
+<div id="bluetooth-panel" hidden>
+  <p class="note">Chrome lists the Bluetooth MIDI devices nearby; pick your keyboard. The page connects to it at once
+    and sends nothing until you press Check or Install.</p>
+  <div class="row">
+    <button id="find">Find keyboard</button>
+    <span>Keyboard: <strong id="ble-name">none chosen</strong></span>
+  </div>
+</div>
+
+<h2>3. Install</h2>
+<div class="row">
+  <button id="check" class="secondary">Check keyboard</button>
+  <button id="install">Install</button>
+</div>
+<progress id="progress" value="0" max="1"></progress>
+<p id="status" class="status" role="status" aria-live="polite">Choose a package and a connection to begin.</p>
+
+<h2>4. Load a script (optional)</h2>
+<p>The keyboard runs a small program, a LittleFoot script, that turns your playing into MIDI and lights its keys.
+  This project's script also lets you change its settings on the keyboard itself, without a computer: see the
+  <a href="../../docs/manual/">manual</a>.</p>
+<ul>
+  <li>Firmware c2.0.0-inofficial has the v2 script built in. But a script saved on the keyboard earlier, from
+    ROLI's apps or from this page, runs instead of the built-in one; load the v2 script here to be sure.</li>
+  <li>With c1.4.0-inofficial or ROLI's own 1.3.9, load the original script.</li>
+  <li>Over USB only, on the port chosen in step 2, and one keyboard at a time: not joined to another keyboard.</li>
+  <li>It takes a few seconds. The keyboard stores the script and keeps it when switched off.</li>
+</ul>
+<fieldset class="stack">
+  <legend hidden>Script</legend>
+  <label><input type="radio" name="script" value="v2" checked> v2 script, for c2.0.0-inofficial (straight velocity line)</label>
+  <label><input type="radio" name="script" value="cubic"> Original script, for c1.4.0-inofficial and ROLI's 1.3.9 (cubic velocity curve)</label>
+</fieldset>
+<div class="row"><button id="load-script">Load script</button></div>
+<progress id="script-progress" value="0" max="1"></progress>
+<p id="script-status" class="status" role="status" aria-live="polite">Over USB: allow MIDI access and choose the keyboard's port in step 2.</p>
+
+<h2>If something goes wrong</h2>
+<ul>
+  <li>The transfer stopped part-way ("Aborted"): the keyboard still runs its firmware as before. Do not switch it off; press Install again.</li>
+  <li>After the restart the keyboard stays away: when only the power LED is green, be patient and wait.
+    It copies the firmware for about 15 to 20 seconds.</li>
+  <li>To go back to ROLI's firmware, install ROLI's own package for this keyboard (<code>stock-app-only-1.3.9.syx</code>) the same way.</li>
+</ul>
+
+<h2>If USB stopped working after an install</h2>
+<p>The keyboard's Bluetooth chip keeps working when the firmware installed on its main processor does not.
+  Install ROLI's own package over Bluetooth:</p>
+<ol>
+  <li>Choose ROLI's package (<code>stock-app-only-1.3.9.syx</code>) in step 1, then Bluetooth in step 2.</li>
+  <li>Start at once after the failed install if you can: the keyboard may still be on. If it has switched itself
+    off (no light at all), first press Find keyboard so Chrome's list is already open, then press the power button
+    once, for about three seconds, leaving USB connected for power. Do not press it again.</li>
+  <li>Pick the keyboard in Chrome's list within a minute: when its main processor does not start, the keyboard
+    stays visible over Bluetooth for only 60 seconds after switching on, and then switches itself off.
+    Once connected, there is no hurry.</li>
+  <li>Only the power button may light, steady green, while the other lights stay dark. When only the power LED is
+    green, be patient and wait. Do not press the power button again and do not unplug the keyboard.</li>
+  <li>Press Install. If the keyboard does not report its identity, the page asks whether to send anyway.
+    After the restart, the power, octave-down and octave-up lights may light white in turn, over and over;
+    then the usual rainbow start-up follows.</li>
+  <li>If it does not connect, or the transfer aborts three times: stop, and leave the keyboard on the charger.</li>
+</ol>
+
+<details>
+  <summary>Log</summary>
+  <pre id="log"></pre>
+</details>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

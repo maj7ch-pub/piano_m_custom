@@ -1,0 +1,1254 @@
+/*
+<metadata description="Custom Piano M Processor" target="ROLI Piano M Block" tags="Default;MIDI;Controller;" insertModes="true">
+</metadata>
+*/
+
+/* NOTE TO SELF: Global const int's do not take up memory -> compiler replaces values in place probably. */
+
+const int configItemId_midiStartChannel = 0; 
+const int configItemId_midiEndChannel = 1;
+const int configItemId_midiUseMPE = 2;
+const int configItemId_pitchBendRange = 3;
+const int configItemId_octave = 4;
+const int configItemId_transpose = 5;
+// const int configItemId_slideCC             = 6;
+const int configItemId_slideMode           = 7;
+const int configItemId_octaveTopology = 8;
+const int configItemId_midiChannelRange = 9;
+const int configItemId_MPEZone = 40;
+const int configItemId_velocitySensitivity = 10;
+const int configItemId_glideSensitivity = 11;
+// const int configItemId_slideSensitivity    = 12;
+const int configItemId_pressureSensitivity = 13;
+const int configItemId_liftSensitivity = 14;
+const int configItemId_fixedVelocity = 15;
+const int configItemId_fixedVelocityValue = 16;
+// const int configItemId_pianoMode           = 17;
+// const int configItemId_glideLock           = 18;
+// const int configItemId_glideLockEnable     = 19;
+const int configItemId_mode = 20;
+// const int configItemId_volume              = 21;
+const int configItemId_scale = 22;
+const int configItemId_hideMode = 23;
+const int configItemId_chord = 24;
+const int configItemId_arpPattern = 25;
+// const int configItemId_tempo               = 26;
+// const int configItemId_rootKey = 27;
+const int configItemId_autoTransposeToKey = 28;
+const int configItemId_xTrackingMode = 30;
+const int configItemId_yTrackingMode = 31;
+const int configItemId_zTrackingMode = 32; // poly or channel AT.
+// const int configItemId_gammaCorrection     = 33;
+const int configItemId_globalKeyColour = 34;
+// const int configItemId_rootKeyColour = 35;
+const int configItemId_brightness = 36;
+const int configItemId_user0 = 64; // min vel
+const int configItemId_user1 = 65; // max vel
+const int configItemId_user2 = 66; // min press
+const int configItemId_user3 = 67; // max press
+const int configItemId_user4 = 68; // min pitch bend
+const int configItemId_user5 = 69; // max pitch bend
+const int configItemId_user6 = 70; // pressure throttling
+const int configItemId_user7 = 71; // pitch bend throttling
+const int configItemId_user8 = 72; // mode 0 channel / poly AT
+const int configItemId_user9 = 73; // mode 1 channel / poly AT
+const int configItemId_user10 = 74; // mode 2 channel / poly AT
+const int configItemId_user11 = 75; // mode 3 channel / poly AT
+// const int configItemId_user12              = 76;
+// const int configItemId_user13              = 77;
+// const int configItemId_user14              = 78;
+// const int configItemId_user15              = 79;
+// const int configItemId_user16              = 80;
+// const int configItemId_user17              = 81;
+// const int configItemId_user18              = 82;
+// const int configItemId_user19              = 83;
+// const int configItemId_user20              = 84;
+// const int configItemId_user21              = 85;
+// const int configItemId_user22              = 86;
+// const int configItemId_user23              = 87;
+// const int configItemId_user24              = 88;
+// const int configItemId_user25              = 89;
+// const int configItemId_user26              = 90;
+// const int configItemId_user27              = 91;
+// const int configItemId_user28              = 92;
+// const int configItemId_user29              = 93;
+// const int configItemId_user30              = 94;
+// const int configItemId_user31              = 95;
+// const int configItemId_mode0_colorType     = 100;
+/* const int configItemId_mode0_colorType = 100;
+const int configItemId_mode0_midiMode = 101;
+const int configItemId_mode0_pitchEnable = 102;
+const int configItemId_mode0_pressureEnable = 103;
+const int configItemId_mode0_showScale = 104;
+const int configItemId_mode0_globalColour = 105;
+const int configItemId_mode0_rootColour = 106;
+const int configItemId_mode1_colorType = 107;
+const int configItemId_mode1_midiMode = 108;
+const int configItemId_mode1_pitchEnable = 109;
+const int configItemId_mode1_pressureEnable = 110;
+const int configItemId_mode1_showScale = 111;
+const int configItemId_mode1_globalColour = 112;
+const int configItemId_mode1_rootColour = 113;
+const int configItemId_mode2_colorType = 114;
+const int configItemId_mode2_midiMode = 115;
+const int configItemId_mode2_pitchEnable = 116;
+const int configItemId_mode2_pressureEnable = 117;
+const int configItemId_mode2_showScale = 118;
+const int configItemId_mode2_globalColour = 119;
+const int configItemId_mode2_rootColour = 120;
+const int configItemId_mode3_colorType = 121;
+const int configItemId_mode3_midiMode = 122;
+const int configItemId_mode3_pitchEnable = 123;
+const int configItemId_mode3_pressureEnable = 124;
+const int configItemId_mode3_showScale = 125;
+const int configItemId_mode3_globalColour = 126;
+const int configItemId_mode3_rootColour = 127; */
+
+const int configItemId_user_minVel = configItemId_user0;
+const int configItemId_user_maxVel = configItemId_user1;
+
+const int configItemId_user_minPress = configItemId_user2;
+const int configItemId_user_maxPress = configItemId_user3;
+const int configItemId_user_throttlePress = configItemId_user4;
+
+const int configItemId_user_minPBend = configItemId_user5;
+const int configItemId_user_maxPBend = configItemId_user6;
+const int configItemId_user_throttlePBend = configItemId_user7;
+
+const int configItemId_mode0_channel_or_polyAT = configItemId_user8;
+const int configItemId_mode1_channel_or_polyAT = configItemId_user9;
+const int configItemId_mode2_channel_or_polyAT = configItemId_user10;
+const int configItemId_mode3_channel_or_polyAT = configItemId_user11;
+
+const int numKeys = 24;
+
+int clusterWidthLast;
+int xPos;
+int currentOctave;
+int currentMode;
+int minOctave;
+int maxOctave;
+
+
+int channel[numKeys];
+
+
+int notePolyATCurrent256[numKeys];
+int notePolyATGoal[numKeys];
+
+int notePitchBendCurrent256[numKeys];
+int notePitchBendGoal[numKeys];
+
+const int noteEventLoopMinDT = 25;
+const int noteEventLoopMaxDT = 60;
+int noteEventLoopTimes[numKeys];
+
+
+int colorLanes[numKeys];
+int keyOnVelocities[numKeys]; // velocity, pressure scaled to 0 - 31, each at 5 bits, pitch to 0 - 63 (2 x 31).
+int keyOnNotes[numKeys];
+int keyOnStatesBitwiseForward;
+int keyOnStatesBitwiseBackward;
+// int lowestKeyOnBitwise;
+//int highestKeyOnBitwise;
+int pitchBendingKeyBitwise;
+int lastDetectedPitchBendingKeyIndex;
+int octaveButtonForConfigArming;
+bool configArmed;
+
+int getModeIsMPEMidiMode(int mode)
+{
+    // const int configItemId_mode0_midiMode = 101;
+
+    return getLocalConfig(101 + 7 * mode);
+}
+int getModePitchEnable(int mode)
+{
+    // const int configItemId_mode0_pitchEnable = 102;
+    return getLocalConfig(102 + 7 * mode);
+}
+int getModePressureEnable(int mode)
+{
+    // const int configItemId_mode0_pressureEnable = 103;
+    return getLocalConfig(103 + 7 * mode);
+}
+int getModePolyAfterTouch(int mode)
+{
+    return getLocalConfig(configItemId_mode0_channel_or_polyAT + mode) ; // 0 is unset, 1 == polyAT, 2 == channelAT.
+}
+
+bool currentModeIsMPE;
+bool currentModeHasPitchEnabled;
+bool currentModeHasPressureEnabled;
+bool currentModeIsPolyAT;
+
+int lastChannelATFromKeyIndex;
+int currentHighestChannelPressure;
+void checkAndModifyMPEChoiceForMode()
+{
+    const int configItemId_midiUseMPE_value_MPE = 0;
+    const int configItemId_midiUseMPE_value_multi_channel = 1;
+    const int configItemId_midiUseMPE_value_single_channel = 2;
+    const int current_mode_midi_mode_single_channel = 0;
+    const int current_mode_midi_mode_MPE = 1;
+
+    currentOctave = getLocalConfig(configItemId_octave);
+    currentMode = getLocalConfig(configItemId_mode);
+
+    
+        
+    currentModeIsPolyAT = getModePolyAfterTouch(currentMode) == 1 ; // 0 is unset, 1 == polyAT, 2 == channelAT.   
+    currentModeHasPitchEnabled = getModePitchEnable(currentMode);
+    currentModeHasPressureEnabled = getModePressureEnable(currentMode);
+    currentModeIsMPE = (getModeIsMPEMidiMode(currentMode) == current_mode_midi_mode_MPE) && (currentModeHasPitchEnabled);
+    
+    int target_midiUseMPI = currentModeIsMPE ? configItemId_midiUseMPE_value_MPE : configItemId_midiUseMPE_value_single_channel;
+    setLocalConfig(
+        configItemId_midiUseMPE,
+        target_midiUseMPI);
+
+    onAfterLocalConfigChange();
+}
+
+void setPitchBendingKeyBitwise() {
+//    lowestKeyOnBitwise = keyOnStatesBitwiseForward & (-keyOnStatesBitwiseForward);
+    
+    //highestKeyOnBitwise = keyOnStatesBitwiseBackward & (-keyOnStatesBitwiseBackward);
+    //if (true) {
+    //    pitchBendingKeyBitwise = highestKeyOnBitwise;
+    //}
+    pitchBendingKeyBitwise = keyOnStatesBitwiseBackward & (-keyOnStatesBitwiseBackward);
+    if (pitchBendingKeyBitwise == 0) {
+        for (int i = 0; i < 24; ++i) {
+            notePitchBendCurrent256[i] = 8192 << 8;
+            notePitchBendGoal[i] = 8192;
+        }
+    }
+}
+
+bool keyIsPitchBender(int keyIndex) {
+    bool ret = bool((1 << (24 - keyIndex)) & pitchBendingKeyBitwise);
+    if (ret) {
+        lastDetectedPitchBendingKeyIndex = keyIndex;
+    }
+    return ret;
+}
+
+//==============================================================================
+void configSyncCluster()
+{
+    if (getNumBlocksInCurrentCluster() < 2)
+        return;
+
+    for (int i = 0; i < getNumBlocksInCurrentCluster(); ++i)
+    {
+        int blockID = getBlockIdForBlockInCluster(i);
+
+        if (blockID != getBlockIDForIndex(getClusterXpos()))
+        {
+            for ( int j = 0; j < 128; ++j ) {
+                if (j != configItemId_octaveTopology) setRemoteConfig(blockID, j, getLocalConfig(j));
+            }
+        }
+    }
+}
+
+void sendConfigItemToCluster(int itemId)
+{
+    if (getClusterWidth() < 2)
+        return;
+
+    // int numBlocksInCluster = getNumBlocksInCurrentCluster();
+
+    for (int i = 0; i < getNumBlocksInCurrentCluster(); ++i)
+        setRemoteConfig(getBlockIdForBlockInCluster(i), itemId, getLocalConfig(itemId));
+}
+
+void updateTopologyShift()
+{
+    
+    if (getClusterWidth() > 1)
+    {
+        int newTopOct = 0;
+        newTopOct = (getClusterXpos() - ((getClusterWidth() - 1) / 2)) * 2;
+        if (getLocalConfig(configItemId_octaveTopology) != newTopOct)
+        {
+            setLocalConfig(configItemId_octaveTopology, newTopOct);
+            log(configItemId_octaveTopology);
+        }
+
+        // Sync topology in cluster from master if in cluster, if not use left most unit
+        if ((!getClusterXpos() && !isMasterInCurrentCluster()) || (isMasterInCurrentCluster() && isMasterBlock()))
+        {
+            if (clusterWidthLast != getClusterWidth() || xPos != getClusterXpos())
+            {
+                clusterWidthLast = getClusterWidth();
+                configSyncCluster();
+            }
+        }
+
+        xPos = getClusterXpos();
+    }
+    else if (getLocalConfig(configItemId_octaveTopology) != 0)
+    {
+        setLocalConfig(configItemId_octaveTopology, 0);
+            log(configItemId_octaveTopology);
+    }
+
+    clusterWidthLast = getClusterWidth();
+    updateOctaveRange();
+}
+
+void updateOctaveRange()
+{
+//     if (getClusterWidth() < 2)
+//     {
+//         minOctave = -4;
+//         maxOctave = 5;
+//     }
+//     else
+//     {
+//         int octStart = ((getClusterWidth() - 1) / 2);
+//         minOctave = -4 + (octStart * 2);
+//         maxOctave = 5 - ((octStart + (1 - (getClusterWidth() & 0x1))) * 2);
+//     }
+// 
+//     setLocalConfigItemRange(configItemId_octave, minOctave, maxOctave);
+// 
+    setLocalConfigItemRange(configItemId_octave, -4, 5);
+}
+
+
+int triangle(int phase)
+{
+    return 8 * (abs((phase % 256) - 128) - 64);
+}
+
+
+//==============================================================================
+void initialise()
+{
+    setLocalConfigActiveState(configItemId_MPEZone, true, true);
+
+    /* Set the sensitivities to inactive yet stored in flash. */
+    /* Item 8 (the topology octave) stays inactive, as in ROLI's built-in program: an active
+       item is broadcast to the joined keyboard, which then overwrites its own topology octave. */
+    for (int i = 0; i < 20; ++i) setLocalConfigActiveState(i, (i < 10 && i != 6 && i != 7 && i != configItemId_octaveTopology), true);
+
+    for (int i = 20; i < 37; ++i) setLocalConfigActiveState(i, i == 20 || i == 36, true);
+
+
+    setLocalConfigItemRange(configItemId_octave, -4, 5);
+    setLocalConfigItemRange(configItemId_mode, 0, 3);
+    setLocalConfigItemRange(configItemId_scale, 0, 18);
+    setLocalConfigItemRange(configItemId_chord, 0, 14); // Force to chord off until tested
+    setLocalConfigItemRange(configItemId_zTrackingMode, 0, 1);
+
+    for (int i = 100; i < 107; ++i)
+    {
+        bool use_this = i > 100 && i < 104;
+        for (int j = 0; j < 4; ++j)
+        {
+            setLocalConfigActiveState(i + 7 * j, use_this, true);
+        }
+    }
+
+    setLocalConfigItemRange(configItemId_user_minVel, 0, 127);
+    setLocalConfigActiveState(configItemId_user_minVel, true, true);
+    setLocalConfigItemRange(configItemId_user_maxVel, 0, 127);
+    setLocalConfigActiveState(configItemId_user_maxVel, true, true);
+    setLocalConfigItemRange(configItemId_user_minPress, 0, 127);
+    setLocalConfigActiveState(configItemId_user_minPress, true, true);
+    setLocalConfigItemRange(configItemId_user_maxPress, 0, 127);
+    setLocalConfigActiveState(configItemId_user_maxPress, true, true);
+    setLocalConfigItemRange(configItemId_user_throttlePress, 0, 24);
+    setLocalConfigActiveState(configItemId_user_throttlePress, true, true);
+    setLocalConfigItemRange(configItemId_user_minPBend, 0, 8192);
+    setLocalConfigActiveState(configItemId_user_minPBend, true, true);
+    setLocalConfigItemRange(configItemId_user_maxPBend, 0, 8192);
+    setLocalConfigActiveState(configItemId_user_maxPBend, true, true);
+    setLocalConfigItemRange(configItemId_user_throttlePBend, 0, 24);
+    setLocalConfigActiveState(configItemId_user_throttlePBend, true, true);
+
+    // set our defaults. If never set, these are 0.
+
+    if (getLocalConfig(configItemId_user_minVel) == 0)
+        setLocalConfig(configItemId_user_minVel, 1);
+    if (getLocalConfig(configItemId_user_maxVel) == 0)
+        setLocalConfig(configItemId_user_maxVel, 127);
+    if (getLocalConfig(configItemId_user_minPress) == 0)
+        setLocalConfig(configItemId_user_minPress, 1);
+    if (getLocalConfig(configItemId_user_maxPress) == 0)
+        setLocalConfig(configItemId_user_maxPress, 127);
+    if (getLocalConfig(configItemId_user_throttlePress) == 0)
+        setLocalConfig(configItemId_user_throttlePress, 10);
+    //if (getLocalConfig(configItemId_user_minPBend) == 0)
+    //    setLocalConfig(configItemId_user_minPBend, 0);
+    if (getLocalConfig(configItemId_user_maxPBend) == 0)
+        setLocalConfig(configItemId_user_maxPBend, 8192);
+    if (getLocalConfig(configItemId_user_throttlePBend) == 0)
+        setLocalConfig(configItemId_user_throttlePBend, 10);
+
+    // defaults for mode-based PolyAT
+    for (int i = configItemId_mode0_channel_or_polyAT; i <= configItemId_mode3_channel_or_polyAT; ++i) {
+        if (getLocalConfig(i) == 0) setLocalConfig(i, getLocalConfig(configItemId_zTrackingMode) + 1);
+    }
+        
+        
+    minOctave = -4;
+    maxOctave = 5;
+    clusterWidthLast = 1;
+
+    
+    updateTopologyShift();
+
+    setUseDefaultKeyHandler(false);
+    checkAndModifyMPEChoiceForMode();
+
+    setLocalConfig(configItemId_glideSensitivity, 127);   // 11 == glideSensitivity, activate/deactivate pitch-bending
+    setLocalConfig(configItemId_velocitySensitivity, 48); // 27 is lowest value at which hard strikes to not clip to value 1.
+    setLocalConfig(configItemId_pressureSensitivity, 127);
+    setLocalConfig(configItemId_liftSensitivity, 127);
+    setLocalConfig(configItemId_pitchBendRange, 16);
+
+    keyOnStatesBitwiseForward = 0;
+    lastChannelATFromKeyIndex = -1;
+    currentHighestChannelPressure = 0;
+    lastDetectedPitchBendingKeyIndex = -1;
+    for (int i = 0; i < numKeys; ++i)
+    {
+        colorLanes[i] = 0x00000000;
+        keyOnVelocities[i] = 0;
+
+        keyOnNotes[i] = -1;
+
+        notePolyATCurrent256[i] = 0;
+        notePolyATGoal[i] = 0;
+        notePitchBendCurrent256[i] = 8192 << 8;
+        notePitchBendGoal[i] = 8192;
+        noteEventLoopTimes[i] = -1;
+    }
+
+    octaveButtonForConfigArming = 0;
+
+    configArmed = false;
+
+    configSyncCluster();
+    
+    onAfterLocalConfigChange();
+
+}
+
+int throttlePressure_maxChange256PerMillisecond;
+int throttlePitchBend_maxChange256PerMillisecond;
+
+void orderConfigValues(int lower, int upper, int minval, int maxval) {
+    // Read to values, and swap if lower > upper.
+    int lowerValue = getLocalConfig(lower);
+    int upperValue = getLocalConfig(upper);
+    if (lowerValue > upperValue) {
+        setLocalConfig(upper, lowerValue);
+        setLocalConfig(lower, upperValue);
+        lowerValue = getLocalConfig(lower);
+        upperValue = getLocalConfig(upper);
+    }
+    if (lowerValue == upperValue) {
+        upperValue = lowerValue + 1;
+        if (upperValue > maxval) {
+            upperValue--;
+            lowerValue--;
+        }
+        if (lowerValue < minval) {
+            upperValue++;
+            lowerValue++;
+        }
+        setLocalConfig(upper, upperValue);
+        setLocalConfig(lower, lowerValue);
+    }
+}
+
+bool isBlackKey(int keyIndex) {
+    int modKey = keyIndex % 12;
+    return  modKey % 2 == int(modKey < 5);
+}
+
+float logScale23to1000(int value_23range) {
+    // scale [0, 23] to [1, 1000], logarithmically.
+    // In Integers. Without math.log at our disposal.
+    
+    if (value_23range == 0) {
+        return 0.001;
+    }
+
+    float fret = 8.111;
+    const float factor = 1.233;
+    for (int i = 0; i < value_23range; ++i) {
+        fret *= factor;
+    }
+    return clamp(0.001, 1000.0, fret);
+}
+
+float logScale23to10000(int value_23range) {
+    // scale [0, 23] to [1, 1000], logarithmically.
+    // In Integers. Without math.log at our disposal.
+    
+    if (value_23range == 0) {
+        return 0.0001;
+    }
+
+    float fret = 16.30;
+    const float factor = 1.322;
+    for (int i = 0; i < value_23range; ++i) {
+        fret *= factor;
+    }
+    return clamp(0.0001, 10000.0, fret);
+}
+bool disableEventLoop;
+int inversePressureRange_lshift20;
+int inversePitchBendRange_lshift17;
+void onAfterLocalConfigChange() {
+    // the throttle values are offset by -1, because the value 0 is used to detect
+    // uninitialized values upon a new install. Properly used values are hence
+    // scaled between 1 and 24, but the math uses values between 0 and 23.
+    // x
+    
+    float throttlePressure_maxChange1000 = logScale23to1000(getLocalConfig(configItemId_user_throttlePress) - 1);
+    throttlePressure_maxChange256PerMillisecond = clamp(1, 127 << 8, int(float(127 << 8) / throttlePressure_maxChange1000));
+    
+    float throttlePitchBend_maxChange10000 = logScale23to10000(getLocalConfig(configItemId_user_throttlePBend) - 1);
+    throttlePitchBend_maxChange256PerMillisecond = clamp(1, 8192 << 8, int(float(8192 << 8) / throttlePitchBend_maxChange10000));
+
+    orderConfigValues(configItemId_user_minVel, configItemId_user_maxVel, 0, 127);
+    orderConfigValues(configItemId_user_minPress, configItemId_user_maxPress, 0, 127);
+    orderConfigValues(configItemId_user_minPBend, configItemId_user_maxPBend, 0, 8192);
+
+    inversePressureRange_lshift20 = (1 << 20) / (getLocalConfig(configItemId_user_maxPress) - getLocalConfig(configItemId_user_minPress));
+    inversePitchBendRange_lshift17 = (1 << 17) / (getLocalConfig(configItemId_user_maxPBend) - getLocalConfig(configItemId_user_minPBend));
+    disableEventLoop = (getLocalConfig(configItemId_user_throttlePress) == 0 && getLocalConfig(configItemId_user_throttlePBend) == 0) || (!currentModeHasPitchEnabled && !currentModeHasPressureEnabled);
+        
+}
+
+
+//==============================================================================
+void handleButtonDown(int index)
+{
+    if (configArmed)
+    {
+        handleConfigButtonDown(index);
+    }
+    else
+    {
+        if (index == 1)
+        {
+            setLocalConfig(configItemId_octave, --currentOctave);
+            sendConfigItemToCluster(configItemId_octave);
+            octaveButtonForConfigArming = octaveButtonForConfigArming | 1;
+        }
+
+        if (index == 2)
+        {
+            setLocalConfig(configItemId_octave, ++currentOctave);
+            sendConfigItemToCluster(configItemId_octave);
+            octaveButtonForConfigArming = octaveButtonForConfigArming | 2;
+        }
+        if (octaveButtonForConfigArming == 3)
+        {
+            octaveButtonForConfigArming = 0;
+            configArmed = true;
+            initiateConfigArming();
+        }
+    }
+}
+
+void handleButtonUp(int index)
+{
+    if (index == 0)
+    {
+        if (++currentMode > 3)
+            currentMode = 0;
+        
+        repaintCounter = 0; // restart fast blink.
+        setLocalConfig(configItemId_mode, currentMode);
+        sendConfigItemToCluster(configItemId_mode);
+
+        checkAndModifyMPEChoiceForMode();
+        if (configArmed) renderConfigPage(-1);
+
+    }
+
+    if (index == 1)
+    {
+        octaveButtonForConfigArming = 0;
+    }
+
+    if (index == 2)
+    {
+        octaveButtonForConfigArming = 0;
+    }
+}
+/*
+//==============================================================================
+
+// nRPNs parameters
+const int nrpnOctaveRange            = 2;
+const int nrpnTranspose              = 3;
+const int nrpnMidiChannel            = 6;
+const int nrpnPhysicalKeyPressColour = 7;
+const int nrpnSetGlobalKey           = 8;
+const int nrpnSetGlobalScale         = 9;
+
+// Temporary parameters
+const int nrpnGlobalColourA = 10;
+const int nrpnGlobalColourR = 11;
+const int nrpnGlobalColourG = 12;
+const int nrpnGlobalColourB = 13;
+
+void handleRPN (bool isRegistered, int channel, int parameter, int msb, int lsb)
+{
+    // do we need to use the channel?
+    // are there registered rpns to handle?
+
+    if (isRegistered)
+    {
+    }
+    else
+    {
+        if (parameter == nrpnMidiChannel)
+        {
+            setChannel (lsb);
+        }
+        if (parameter == nrpnPhysicalKeyPressColour)
+        {
+            currentPhysicalKeyColour = colourLookup[lsb];
+        }
+        if (parameter == nrpnSetGlobalKey)
+        {
+            currentKey = lsb;
+        }
+        if (parameter == nrpnSetGlobalScale)
+        {
+            setLocalConfig (configItemId_scale, lsb);
+        }
+        if (parameter == nrpnOctaveRange)
+        {
+            setLocalConfig (configItemId_octave, lsb - 4);
+        }
+        if (parameter == nrpnTranspose)
+        {
+            setLocalConfig (configItemId_transpose, lsb);
+        }
+        if (parameter == nrpnGlobalColourA) updateGlobalColourA (integerFromRPN (msb, lsb));
+        if (parameter == nrpnGlobalColourR) updateGlobalColourR (integerFromRPN (msb, lsb));
+        if (parameter == nrpnGlobalColourG) updateGlobalColourG (integerFromRPN (msb, lsb));
+        if (parameter == nrpnGlobalColourB) updateGlobalColourB (integerFromRPN (msb, lsb));
+    }
+}
+
+//========
+int integerFromRPN (int msb, int lsb)
+{
+    // Shift then mask the most significant 7 bits, or'd with the least significant 7 bits.
+    return (((msb << 7) & 0x3f80) | (lsb & 0x7f));
+} */
+
+//========
+/*void setChannel(int chan)
+{
+    setLocalConfig(configItemId_midiStartChannel, chan);
+    setLocalConfig(configItemId_midiEndChannel, chan);
+    setLocalConfig(configItemId_midiUseMPE, 0);
+}*/
+
+/*const int midiNoteOff = 0x8;
+const int midiNoteOn = 0x9;
+const int midiAftertouch = 0xa;
+const int midiChannelPressure = 0xd;
+*/
+int changeAlpha(int color, int alpha)
+{
+    int rgbMask = 0x00ffffff;
+    int newAlpha = (alpha << 24) & 0xff000000;
+    return (color & rgbMask) | newAlpha;
+}
+
+
+int keyLevelsToColor(int keyIndex) {
+    int pb_pos = clamp(0, 31, (notePitchBendGoal[keyIndex] >> 8) - 32);
+    int pb_neg = 31 - clamp(0, 31, (notePitchBendGoal[keyIndex] >> 8));
+    int pr = notePolyATGoal[keyIndex] >> 2;
+    int v = keyOnVelocities[keyIndex] >> 2;
+    int v_inv = 31 - v;
+    int pb_pos_inv = 31 - pb_pos;
+    int pb_neg_inv = 31 - pb_neg;
+    int pr_inv = 31 - pr;
+
+    // c_{ijk}: for i, j, k integer, in ranges [0, 1], [0, 1], [0, 2],
+    // pitch 1 means no bending.
+    // So c001 is the zero everything case, a key struck with zero velocity, pressure and pitch bend.
+
+    int ret = 0xff000000;
+    for (int rgb = 0; rgb < 3; ++rgb) {
+        int shift = rgb * 8;
+        int mask = 0xff << shift;
+        int this_color = (
+            (((0xbb77bb & mask) >> shift) * pr_inv * v_inv * pb_neg_inv * pb_pos_inv) // zero everything.
+         +  (((0x96D400 & mask) >> shift) * pr_inv * v_inv * pb_neg * pb_pos_inv) // zero pressure, zero velocity, max negative pitch bend.
+         +  (((0xE6FF75 & mask) >> shift) * pr_inv * v_inv * pb_neg_inv * pb_pos) // zero pressure, zero velocity, max positive pitch bend.
+         +  (((0x96D400 & mask) >> shift) * pr_inv * v * pb_neg * pb_pos_inv) // zero pressure, max velocity, max negative pitch bend.
+         +  (((0xff00ff & mask) >> shift) * pr_inv * v * pb_neg_inv * pb_pos_inv) // zero pressure, max velocity, zero pitch bend.
+         +  (((0xE6FF75 & mask) >> shift) * pr_inv * v * pb_neg_inv * pb_pos) // zero pressure, max velocity, max positive pitch bend.
+         +  (((0xFFFD00 & mask) >> shift) * pr * v_inv * pb_neg * pb_pos_inv) // max pressure, zero velocity, max negative pitch bend.
+         +  (((0x44ffff & mask) >> shift) * pr * v_inv * pb_neg_inv * pb_pos_inv) // max pressure, zero velocity, zero pitch bend.
+         +  (((0xFFAE00 & mask) >> shift) * pr * v_inv * pb_neg_inv * pb_pos) // max pressure, zero velocity, max positive pitch bend.
+         +  (((0xFFFD00 & mask) >> shift) * pr * v * pb_neg * pb_pos_inv) // max pressure, max velocity, max negative pitch bend.
+         +  (((0x0066ff & mask) >> shift) * pr * v * pb_neg_inv * pb_pos_inv) // max pressure, max velocity, zero pitch bend.
+         +  (((0xFFAE00 & mask) >> shift) * pr * v * pb_neg_inv * pb_pos) // max pressure, max velocity, max positive pitch bend.
+        ) >> 20; // >> 20 because (2^5)^4
+        ret = ret | ( ( this_color << shift ) & mask);
+    }
+    return ret;
+}
+
+int repaintCounter;
+void repaint()
+{
+    if (!configArmed)
+    {        
+            for (int i = 0; i < numKeys; ++i)
+            {
+                 colorLanes[i] = blendARGB(
+                        isBlackKey(i) ? 0xff000000 : 0xffbbaa99, //0xff7f7f7f
+                        keyOnNotes[i] > -1 ? blendARGB(
+                        changeAlpha(colorLanes[i], 200),
+                                    keyLevelsToColor(i)
+                            ) : changeAlpha(colorLanes[i], 235) // 200 is faster decay, 245 is very slow.
+                        );
+                fillPixel(
+                    colorLanes[i],
+                    i, 
+                    0
+                );
+            }
+
+        if (repaintCounter % 20 == 0) {
+            checkAndModifyMPEChoiceForMode();
+        }
+        renderOctaveButtonsForMode(repaintCounter++);
+        updateTopologyShift();
+
+    }
+    else
+    {
+        configRepaint();
+    }
+    detectStuckNotes();
+
+}
+
+void renderOctaveButtonsForMode(int counter) {
+    int blinkRate = counter < 60 ? 4 : 6;
+    int alpha = clamp(0, 255, 127 + triangle(((counter % (1 << blinkRate)) * 255) >> blinkRate));
+    octaveButtonColor = !(currentModeHasPitchEnabled || currentModeHasPressureEnabled) ? makeARGB(255, alpha / 3, alpha, alpha) : 
+        blendARGB(
+            // touch: dark blue for channel aftertouch, light blue for poly.
+                !currentModeHasPressureEnabled ? 0xff000000 : currentModeIsPolyAT ? 0xff0088ff : 0xff0000ff, 
+                changeAlpha(! currentModeHasPitchEnabled ? 0x00000000 : currentModeIsMPE ? 0x33ff00 : 0xffff00, alpha), 
+            // pitch: dark yellow for channel pitch, light yellow for MPE.
+    );
+
+    displayOctaveButtons();
+
+}
+
+// The v2 firmware applies the velocity curve itself; this only maps 1..127 onto min..max in a
+// straight line, so at 1/127 the firmware's velocity goes out unchanged.
+int scaleFunc127(int v)
+{
+    return clamp(
+        1,
+        127,
+        getLocalConfig(configItemId_user_minVel) + ((getLocalConfig(configItemId_user_maxVel) - getLocalConfig(configItemId_user_minVel)) * (v - 1)) / 126);
+}
+
+void keyStrike(int index, int z, int vz)
+{
+    if (configArmed)
+    {
+        renderConfigPage(index);
+    }
+    else
+    {
+
+        int note = getNote(index);
+        int chan = assignChannel(note);
+        int scaled_vz = scaleFunc127(vz);
+
+        channel[index] = chan;
+        sendNoteOn(chan, note, scaled_vz);
+
+        
+        if (keyOnNotes[lastChannelATFromKeyIndex] < 0) {
+            sendChannelPressure(chan, 0);
+            currentHighestChannelPressure = 0;
+            lastChannelATFromKeyIndex = index;
+        }
+
+        keyOnNotes[index] = note;
+        keyOnVelocities[index] = scaled_vz;
+
+
+        notePolyATCurrent256[index] = 0;
+        notePolyATGoal[index] = 0;
+        /* only reset the current state if there is either:
+            - no note on
+            - no pitch bending at all
+            - MPE enable: pitch per key, want strike to be at 0 bending.
+        */
+        if (
+            (keyOnStatesBitwiseForward == 0)
+            || (! currentModeHasPitchEnabled)
+            || currentModeIsMPE 
+        ) {
+            notePitchBendCurrent256[index] = 8192 << 8;
+        } else if (currentModeHasPitchEnabled && ! currentModeIsMPE && ! keyIsPitchBender(index) && lastDetectedPitchBendingKeyIndex > -1) {
+            notePitchBendCurrent256[index] = notePitchBendCurrent256[lastDetectedPitchBendingKeyIndex];
+        }
+        
+        notePitchBendGoal[index] = 8192;
+
+        noteEventLoopTimes[index] = getMillisecondCounter() - noteEventLoopMinDT - 2;
+        keyOnStatesBitwiseForward = keyOnStatesBitwiseForward | (1 << index);
+        keyOnStatesBitwiseBackward = keyOnStatesBitwiseBackward | (1 << (24 - index));
+        setPitchBendingKeyBitwise();
+
+        // sending afterTouch regardless of eventLoop, because eventLoop only
+        // sends it if there is a change detected. Meaning that the old
+        // value from before a previous release might still be in the 
+        // instruments memory.
+        sendAftertouch(chan, note, 0);
+        
+        noteEventLoop(
+            index,
+            note,
+            channel[index]);
+
+        
+    }
+}
+ 
+void keyPress(int index, int z, int vz)
+{
+    if (!configArmed)
+    {
+
+        if (keyOnNotes[index] < 0) {
+            return;
+        }
+
+        int scaled_z = clamp(0, 127, (((z - getLocalConfig(configItemId_user_minPress)) * 127) * inversePressureRange_lshift20) >> 20);
+        notePolyATGoal[index] = scaled_z;
+        if (disableEventLoop && currentModeHasPressureEnabled) sendAftertouch(channel[index], keyOnNotes[index] > -1 ? keyOnNotes[index] : getNote(index), scaled_z);
+    }
+}
+
+void keyLift(int index, int z, int vz)
+{
+    if (keyOnNotes[index] < 0) {
+            return;
+    }
+    int note = keyOnNotes[index] > -1 ? keyOnNotes[index] : getNote(index);
+    int chan = channel[index];
+
+    sendNoteOff(chan, note, vz);
+    deassignChannel(note, chan);
+
+    keyOnVelocities[index] = 0;
+    keyOnNotes[index] = -1;
+
+    notePolyATCurrent256[index] = 0;
+    notePolyATGoal[index] = 0;
+    notePitchBendCurrent256[index] = 8192 << 8;
+    notePitchBendGoal[index] = 8192;
+    
+    keyOnStatesBitwiseForward = keyOnStatesBitwiseForward & (~(1 << index));
+    keyOnStatesBitwiseBackward = keyOnStatesBitwiseBackward & (~(1 << (24 - index)));
+    setPitchBendingKeyBitwise();
+    if (lastDetectedPitchBendingKeyIndex == index) {
+        lastDetectedPitchBendingKeyIndex = -1;
+    }
+}
+
+
+void keyMove(int keyIndex,
+             int pitchbend,
+             int aftertouch)
+{
+    int time = getMillisecondCounter();
+    if (keyOnNotes[keyIndex] < 0 || configArmed ) return;
+
+    /* keyMove is the key to success: every key which is being held,
+       is sampled by keyMove at ~ 20 Hz. Even if it is not moving,
+       this function is called with the unmoved value.
+       So we abuse this as an event loop, for each single key. */
+
+    int pitchBendRange = getLocalConfig(configItemId_pitchBendRange);
+
+    int inputDelta = clamp(-8192, 8192, (pitchbend - 8192) * pitchBendRange);
+    int absInputDelta = abs(inputDelta);
+    if (absInputDelta >= getLocalConfig(configItemId_user_minPBend))
+    {
+        int scaledAbsInputDelta = clamp(0, 8192, (((absInputDelta - getLocalConfig(configItemId_user_minPBend)) * 8192) * inversePitchBendRange_lshift17) >> 17);
+        inputDelta = (inputDelta < 0 ? -1 : 1) * scaledAbsInputDelta;
+        // pitch from 0 to 16383. So pitch >> 8 from 0 to 63.
+    } 
+    else
+    {
+        inputDelta = 0;
+    }
+    notePitchBendGoal[keyIndex] = currentModeHasPitchEnabled ? clamp(0, 16383, 8192 + (inputDelta)) : 8192;
+
+    if (disableEventLoop) {
+        if (currentModeHasPitchEnabled && keyIsPitchBender(keyIndex)) sendPitchBend(channel[keyIndex], notePitchBendGoal[keyIndex]);
+    }
+    else noteEventLoop(
+        keyIndex,
+        keyOnNotes[keyIndex] > -1 ? keyOnNotes[keyIndex] : getNote(keyIndex),
+        channel[keyIndex]); 
+
+}
+void noteEventLoop(int key, int note, int chan)
+{
+    
+    int time = getMillisecondCounter();
+    // this is a bit stupid, clamping delta time, but times > 60ms give audible artifacts.
+    int deltaTime = clamp(1, noteEventLoopMaxDT, time - noteEventLoopTimes[key]);
+    noteEventLoopTimes[key] = time;
+
+    /* pitch */
+    if (currentModeHasPitchEnabled && ! currentModeIsMPE && ! keyIsPitchBender(key) && lastDetectedPitchBendingKeyIndex > -1) {
+        notePitchBendCurrent256[key] = notePitchBendCurrent256[lastDetectedPitchBendingKeyIndex];        
+    } else {
+        bool doPitch = ((currentModeIsMPE || keyIsPitchBender(key)) && currentModeHasPitchEnabled );
+        int pitchNeed256 = currentModeHasPitchEnabled ? (notePitchBendGoal[key] << 8) - notePitchBendCurrent256[key] : 0;
+    
+        int absMaxDelta256 = currentModeHasPitchEnabled ? deltaTime * throttlePitchBend_maxChange256PerMillisecond : 0;
+
+        notePitchBendCurrent256[key] = clamp(notePitchBendCurrent256[key] - absMaxDelta256, notePitchBendCurrent256[key] + absMaxDelta256, notePitchBendCurrent256[key] + pitchNeed256);
+        if(doPitch || !currentModeHasPitchEnabled) {
+            /// What??? If NOT currentModeHasPitchEnabled ? Yeah: reset the pitch to center!
+            sendPitchBend(chan, clamp(0, 16383, notePitchBendCurrent256[key] >> 8));
+        }
+    }
+    
+    /* polyAT */
+    int polyATNeed256 = currentModeHasPressureEnabled ? (notePolyATGoal[key] << 8) - notePolyATCurrent256[key] : 0;
+    int absPolyATDeltaMax256 = deltaTime * throttlePressure_maxChange256PerMillisecond;
+
+    notePolyATCurrent256[key] = clamp(notePolyATCurrent256[key] - absPolyATDeltaMax256, notePolyATCurrent256[key] + absPolyATDeltaMax256, notePolyATCurrent256[key] + polyATNeed256);
+    if(currentModeHasPressureEnabled && polyATNeed256 ) {
+        if (currentModeIsPolyAT) { 
+            sendAftertouch(chan, note, notePolyATCurrent256[key] >> 8);
+        } else { 
+            int send_val = notePolyATCurrent256[key] >> 8;
+            if (lastChannelATFromKeyIndex == key || send_val > currentHighestChannelPressure || keyOnNotes[lastChannelATFromKeyIndex] < 0 ) {
+                currentHighestChannelPressure = send_val;
+                lastChannelATFromKeyIndex = key;
+                sendChannelPressure(chan, currentHighestChannelPressure); 
+            }
+            notePolyATCurrent256[key] = currentHighestChannelPressure << 8;
+        }
+    }
+    
+//    log(getTimeInCurrentFunctionCall());
+
+}
+
+void detectStuckNotes() {
+    if (disableEventLoop) return;
+    for (int key = 0; key < numKeys; ++key ) {
+        if (keyOnNotes[key] < 0) continue;
+        if (getMillisecondCounter() - noteEventLoopTimes[key] > 500) {
+            keyLift(key, 0, 0);
+        }
+        
+    }
+}
+
+int getNote(int key)
+{
+    return 48 + ((currentOctave + getLocalConfig(configItemId_octaveTopology)) * 12) + key;
+}
+
+
+int octaveButtonColor;
+
+void displayOctaveButtons()
+{
+    if (currentOctave > minOctave)
+        fillPixel(octaveButtonColor, 0, 1);
+    else
+        fillPixel(0, 0, 1);
+
+    if (currentOctave < maxOctave)
+        fillPixel(octaveButtonColor, 1, 1);
+    else
+        fillPixel(0, 1, 1);
+}
+
+
+
+int configPageCursor;
+const int numConfigPages = 10;
+const int configPageBrightness = 0;
+const int configPageVelocityL = 1;
+const int configPageVelocityU = 2;
+const int configPagePressureL = 3;
+const int configPagePressureU = 4;
+const int configPagePressureD = 5;
+const int configPagePitchBendL = 6;
+const int configPagePitchBendU = 7;
+const int configPagePitchBendD = 8;
+const int configPageModeSettings = 9;
+
+//
+void initiateConfigArming()
+{
+    for (int i = 0; i < numKeys; ++i)
+    {
+        if (keyOnNotes[i] > -1)
+        {
+            keyLift(i, 0, 0);
+        }
+        fillPixel(0, i, 0);
+    }
+
+    // set the octave buttons for confirm / cancel.
+    fillPixel(0xffff00ff, 0, 1);
+    fillPixel(0xffffff00, 1, 1);
+    renderConfigPage(-1);
+}
+
+void handleConfigButtonDown(int index)
+{
+    if (index == 1)
+    {
+        // cancelling.
+        configArmed = false;
+    }
+    else if (index == 2)
+    {
+        configPageCursor = (configPageCursor + 1) % numConfigPages;
+        renderConfigPage(-1);
+    }
+}
+
+int configPaintBlinker;
+int configPaintWaveBlinker;
+int configPaintBlinkingKeyIndex;
+int configPaintBlinkingKeyColor;
+bool configPaintSawtoothWave;
+void configRepaint()
+{
+    if (++configPaintBlinker >= 20)
+    {
+        configPaintBlinker = 0;
+    }
+    if (configPaintBlinker < 10)
+    {
+        fillPixel(0xff0044ff, 1, 1);
+        fillPixel(0, 0, 1);
+    }
+    else
+    {
+        fillPixel(0, 1, 1);
+        fillPixel(0xffffff00, 0, 1);
+    }
+    if (configPaintBlinkingKeyIndex > -1)
+    {
+        if ((configPaintBlinker / 5) % 2 == 0)
+        {
+            fillPixel(0xff000000, configPaintBlinkingKeyIndex, 0);
+        }
+        else
+        {
+            fillPixel(configPaintBlinkingKeyColor, configPaintBlinkingKeyIndex, 0);
+        }
+    }
+    if (configPaintSawtoothWave)
+    {
+        ++configPaintWaveBlinker;
+        for (int i = 0; i < configPaintBlinkingKeyIndex; ++i)
+        {
+            int modFac = max(1, ((configPaintBlinkingKeyIndex + 5) * 20) / 24);
+            int phase = 255 - (((configPaintWaveBlinker - i) % modFac) * 255) / modFac;
+            int color = blendARGB(
+                0xff000000,
+                changeAlpha(
+                    configPaintBlinkingKeyColor,
+                    phase)
+                   );
+            fillPixel(color, i, 0); 
+        }
+    }
+}
+
+int keyIndexToConfigValue(int index, int minv, int maxv)
+{
+    return minv + (index * (maxv - minv)) / 23;
+}
+int configValueToKeyIndex(int configValue, int minv, int maxv)
+{
+    int ret = ((configValue - minv) * 23) / (maxv - minv);
+    /* simple hack: + 1 is for the hysteresis between the forward and backward
+     transformation with integer division. It works. Except for minv.*/
+    int hysteresis = keyIndexToConfigValue(ret, minv, maxv) != configValue ? 1 : 0;
+    int clamped = configValue - minv < (maxv - minv) / 23 ? 0 : clamp(0, 23, ((configValue - minv) * 23) / (maxv - minv) + hysteresis);
+    return clamped;
+}
+
+void renderConfigPage(int handleKeyStrikeIndex)
+{
+
+    if (configPageCursor < configPageModeSettings) {
+        int lowerValue, upperValue, color, lowerBound, upperBound;
+        int blinkLowerOrUpper;
+        int setConfigIdLower;
+        int setConfigIdUpper;
+        configPaintSawtoothWave = false;
+        if (configPageCursor == configPageBrightness)
+        {
+            blinkLowerOrUpper = 1;
+            lowerBound = 0;
+            upperBound = 100;
+            lowerValue = 0;
+            upperValue = getLocalConfig(configItemId_brightness);
+            color = 0xffffffff;
+            setConfigIdLower = -1;
+            setConfigIdUpper = configItemId_brightness;
+        }
+        else if (configPageCursor == configPageVelocityL || configPageCursor == configPageVelocityU)
+        {
+            blinkLowerOrUpper = configPageCursor - configPageVelocityL;
+            lowerBound = 0;
+            upperBound = 127;
+            lowerValue = getLocalConfig(configItemId_user_minVel);
+            upperValue = getLocalConfig(configItemId_user_maxVel);
+            color = 0xffff00ff;
+            setConfigIdLower = configItemId_user_minVel;
+            setConfigIdUpper = configItemId_user_maxVel;
+        }
+        else if (configPageCursor == configPagePressureL || configPageCursor == configPagePressureU)
+        {
+            blinkLowerOrUpper = configPageCursor - configPagePressureL;
+            lowerBound = 0;
+            upperBound = 127;
+            lowerValue = getLocalConfig(configItemId_user_minPress);
+            upperValue = getLocalConfig(configItemId_user_maxPress);
+            color = 0xff00ffff;
+            setConfigIdLower = configItemId_user_minPress;
+            setConfigIdUpper = configItemId_user_maxPress;
+        }
+        else if (configPageCursor == configPagePressureD)
+        {
+            configPaintSawtoothWave = true;
+            blinkLowerOrUpper = 1;
+            lowerBound = 1;
+            upperBound = 24;
+            lowerValue = 1;
+            upperValue = getLocalConfig(configItemId_user_throttlePress);
+            color = 0xff00ffff;
+            setConfigIdLower = -1;
+            setConfigIdUpper = configItemId_user_throttlePress;
+        }
+        else if (configPageCursor == configPagePitchBendL || configPageCursor == configPagePitchBendU)
+        {
+            blinkLowerOrUpper = configPageCursor - configPagePitchBendL;
+            lowerBound = 1;
+            upperBound = 8192;
+            lowerValue = getLocalConfig(configItemId_user_minPBend);
+            upperValue = getLocalConfig(configItemId_user_maxPBend);
+            color = 0xffffff00;
+            setConfigIdLower = configItemId_user_minPBend;
+            setConfigIdUpper = configItemId_user_maxPBend;
+        }
+        else if (configPageCursor == configPagePitchBendD)
+        {
+            configPaintSawtoothWave = true;
+            blinkLowerOrUpper = 1;
+            lowerBound = 1;
+            upperBound = 24;
+            lowerValue = 1;
+            upperValue = getLocalConfig(configItemId_user_throttlePBend);
+            color = 0xffffff00;
+            setConfigIdLower = -1;
+            setConfigIdUpper = configItemId_user_throttlePBend;
+        }
+        int lowerKey = configValueToKeyIndex(lowerValue, lowerBound, upperBound);
+        int upperKey = configValueToKeyIndex(upperValue, lowerBound, upperBound);
+        for (int i = 0; i < numKeys; ++i)
+        {
+            int fc = i < lowerKey || i > upperKey ? 0xff000000 : color;
+            fillPixel(fc, i, 0);
+        }
+        configPaintBlinkingKeyColor = color;
+        configPaintBlinkingKeyIndex = blinkLowerOrUpper == 0 ? lowerKey : upperKey;
+
+        if (handleKeyStrikeIndex > -1)
+        {
+            int newConfigValue = keyIndexToConfigValue(handleKeyStrikeIndex, lowerBound, upperBound);
+            setOrderedLocalConfig(blinkLowerOrUpper, setConfigIdLower, setConfigIdUpper, newConfigValue);
+            onAfterLocalConfigChange();
+            if (setConfigIdLower > -1) sendConfigItemToCluster(setConfigIdLower);
+            if (setConfigIdUpper > -1) sendConfigItemToCluster(setConfigIdUpper);
+            renderConfigPage(-1);
+        }
+    } else {
+        /* per-mode settings. */
+        configPaintSawtoothWave = false;
+        configPaintBlinkingKeyIndex = -1;
+        clearDisplay();
+
+        for (int i_mode = 0; i_mode < 4; ++i_mode) {
+            int key0 = i_mode * 7; // 0,2  7,9  14,16  21,23
+            if (currentMode == i_mode) {
+                configPaintBlinkingKeyColor = 0xffffffff;
+                configPaintBlinkingKeyIndex = key0 + 1;
+            }
+            
+            if (handleKeyStrikeIndex == key0) {
+                int pitchBendState = ((! getModePitchEnable(i_mode) ? 0 : (getModeIsMPEMidiMode(i_mode) == 0 ? 1 : 2)) + 1) % 3;
+                setLocalConfig(102 + 7 * i_mode, int(pitchBendState != 0));
+                setLocalConfig(101 + 7 * i_mode, pitchBendState == 1 ? 0 : 1);
+            }
+            if (handleKeyStrikeIndex == key0 + 2) {
+                // getModePolyAfterTouch -> 0 is unset, 1 == polyAT, 2 == channelAT.
+                int state = ((! getModePressureEnable(i_mode) ? 0 : (getModePolyAfterTouch(i_mode) == 1 ? 2 : 1)) + 1) % 3;
+                setLocalConfig(103 + 7 * i_mode, int(state != 0) );
+                setLocalConfig(configItemId_mode0_channel_or_polyAT + i_mode, state == 1 ? 0 : 1);
+            }
+            if (handleKeyStrikeIndex == key0 + 1) {
+                currentMode = i_mode - 1;
+                // press the button, save some code.
+                handleButtonUp(0);
+            }
+            fillPixel(! getModePitchEnable(i_mode) ? 0xff558855 : getModeIsMPEMidiMode(i_mode) == 1 ? 0xffffff00 : 0xffffaa00, key0, 0);
+            fillPixel(0xffaaaaaa, key0 + 1, 0);
+            fillPixel(! getModePressureEnable(i_mode) ? 0xff555588 : getModePolyAfterTouch(i_mode) ? 0xff00eeff : 0xff4444dd, key0 + 2, 0);
+            checkAndModifyMPEChoiceForMode();
+        }
+    }
+}
+
+void setOrderedLocalConfig(int blinkLowerOrUpper, int configIdLower, int configIdUpper, int newConfigValue)
+{
+    if (blinkLowerOrUpper == 0)
+    {
+        setLocalConfig(configIdLower, newConfigValue);
+    }
+    else if (blinkLowerOrUpper == 1)
+    {
+        setLocalConfig(configIdUpper, newConfigValue);
+    }
+}
+
+

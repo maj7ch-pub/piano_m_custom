@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+replacement/build/
+release/
+_site/
+
+# ROLI's update and firmware packages are not part of the source: packages are release downloads.
+*.syx
+*.zip
