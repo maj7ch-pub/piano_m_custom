@@ -22,15 +22,17 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = {"README.md": "index.html", "CHANGES.md": "CHANGES.html",
+# Every page is a directory's index.html, linked as 'dir/': static hosts that hide '.html'
+# (Cloudflare redirects /x.html to /x) then serve each link with 200, as GitHub Pages does.
+PAGES = {"README.md": "index.html", "CHANGES.md": "changes/index.html",
          "docs/manual/README.md": "docs/manual/index.html"}
 COPY = {"docs/manual/img/": (), "web/installer/": ("README.md", "package.json", "test/")}
 NAV = [("", "Home"), ("web/installer/", "Installer"), ("docs/manual/", "Manual"),
-       ("CHANGES.html", "Changes")]
+       ("changes/", "Changes")]
 
 # maj7.ch's shared look: colours, fonts and base styles as --maj7-* variables. Always its full
-# address, since the site is also served on github.io; never with integrity=, since the file
-# changes in place. STYLE below comes after it and keeps the layout.
+# address, since a copy of the site may be served anywhere; never with integrity=, since the
+# file changes in place. STYLE below comes after it and keeps the layout.
 MAJ7_CSS = "https://maj7.ch/maj7.css"
 
 STYLE = """
@@ -115,12 +117,17 @@ class Site:
     def site_path(self, path):
         """The site path for a repository path (directories end in '/'), or None."""
         if path in PAGES:
-            return PAGES[path]
-        if path == "" or path.endswith("/"):
+            page = PAGES[path]
+        elif path == "" or path.endswith("/"):
             if path + "README.md" in PAGES or path + "index.html" in self.copied:
                 return path
             return None
-        return path if path in self.copied else None
+        elif path in self.copied:
+            page = path
+        else:
+            return None
+        # A directory's index is linked as the directory: hosts that hide '.html' redirect it.
+        return page[:-len("index.html")] if page == "index.html" or page.endswith("/index.html") else page
 
     def exists(self, site_path):
         if site_path == "" or site_path.endswith("/"):

@@ -4,7 +4,8 @@
     python3 scripts/check_site.py https://example.org/some/path/
 
 On the built files (scripts/build_site.py), every link and script reference must be
-relative and reach a file of the site; a link to a directory must end in '/', and a link to
+relative and reach a file of the site; a link to a directory must end in '/', a page is
+linked as its directory (never as an .html file, which Cloudflare redirects), and a link to
 a heading must find it. An absolute link to one of the site's own addresses (site.json,
 GitHub Pages' among them) is refused. Links to other sites are not followed.
 
@@ -104,6 +105,10 @@ def check_files(root):
                 errors.append(f"{rel}: {ref} leaves the site")
                 continue
             target = "" if target == "." else target
+            if path.endswith(".html"):
+                errors.append(f"{rel}: {ref} names an .html file, which hosts that hide '.html' redirect;"
+                              " make it a directory's index.html and link the directory")
+                continue
             fs = root / target
             if fs.is_dir():
                 if path and not path.endswith("/"):
