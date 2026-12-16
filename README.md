@@ -14,7 +14,7 @@ ROLI's names. Installing firmware can go wrong; you do so at your own risk.
 
 | | [Stock behaviour](STOCK.md) | [New and improved behaviour](NEW.md) |
 |---|---|---|
-| Package | [`lumi-app-only-c1.4.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/lumi-app-only-c1.4.0-inofficial.syx) | [`lumi-app-only-c2.2.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/lumi-app-only-c2.2.0-inofficial.syx) |
+| Package | [`piano-m-custom-c1.4.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/piano-m-custom-c1.4.0-inofficial.syx) | [`piano-m-custom-c2.2.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/piano-m-custom-c2.2.0-inofficial.syx) |
 | What it is | ROLI's 1.3.9, rebuilt from this source with the bugs we found fixed | The same fixes, a new velocity response, and our settings built in |
 | Velocity | As in 1.3.9: each key learns its own range as you play | One range for all keys, and a velocity curve you set |
 | LittleFoot | Runs ROLI's built-in program, or a script you load | Runs none: the firmware does it all |
@@ -26,11 +26,14 @@ repository holds the source.
 [CHANGES.md](CHANGES.md) lists what each changes from ROLI's 1.3.9. To
 switch behaviours, install the other package.
 
-Both packages replace only the application of the keyboard's main processor.
-The Bluetooth chip's firmware and the bootloaders stay ROLI's and are left
-alone, so the keyboard can take a new package over Bluetooth even when the
-application does not start (below). Both were developed and tested on one
-LUMI Keys BLOCK and one Piano M. The c2.2.0-inofficial package itself has
+Each package changes only the keyboard's main program: it reads the keys,
+drives the lights and buttons, and sends the MIDI, over USB too. The
+Bluetooth chip's own firmware and the start-up code stay ROLI's. So if the
+new program ever fails to start, USB goes silent, but you can still install
+another package over Bluetooth (below).
+
+Both packages were developed and tested on one LUMI Keys BLOCK and one Piano
+M. The c2.2.0-inofficial package itself has
 not yet been installed on a keyboard; they run a measuring build of the
 same firmware.
 
@@ -48,25 +51,27 @@ iPhone and iPad cannot install: they have no Web MIDI or no Web Bluetooth.
 
 The page lists what to do first (quit ROLI's apps, one keyboard at a time) and
 what to do if something goes wrong. It sends nothing to the keyboard until you
-press Check or Install, and it accepts only packages that replace the main
-processor's application of a LUMI Keys.
+press Check or Install, and it accepts only packages that change the main
+program alone.
 
 For settings on the keyboard with stock behaviour, load our script afterwards
 with the [script loader](web/installer/script/), over USB.
 
 ## If the keyboard does not start
 
-The keyboard's Bluetooth chip keeps working when the firmware on its main
-processor does not. The installer page installs a package over Bluetooth
-then; it explains the steps under "If USB stopped working after an install".
+The keyboard's Bluetooth chip keeps working when its main program does not.
+Install the other of our two packages over Bluetooth then: the same one again
+would be skipped, as the keyboard has it already. The installer page explains
+the steps under "If USB stopped working after an install".
 
-To go back to ROLI's own firmware you need ROLI's package for the main
-processor alone. This project cannot distribute ROLI's firmware. With ROLI's
-update file (below), this makes it:
+## ROLI's own firmware
 
-    python3 scripts/build_stm32_package.py "BLOCKS lightkey 1.3.9.syx" stock-app-only-1.3.9.syx
-
-and the installer page installs it like ours.
+We don't host ROLI's firmware: it is ROLI's copyright. If you find ROLI's
+firmware for the main program alone elsewhere, the installer page installs
+it like ours. It refuses ROLI's full update file, which also changes the
+Bluetooth chip and the start-up code. Closest to ROLI's firmware here is
+c1.4.0-inofficial, [stock behaviour](STOCK.md): ROLI's 1.3.9 with the bugs we
+found fixed.
 
 ## Build from source
 

@@ -6,7 +6,7 @@ as in 1.3.9, apart from one fix for very hard strikes, and ROLI's built-in
 program runs as before.
 
 - Download
-  [`lumi-app-only-c1.4.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/lumi-app-only-c1.4.0-inofficial.syx)
+  [`piano-m-custom-c1.4.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/piano-m-custom-c1.4.0-inofficial.syx)
   and install it with the [installer](web/installer/).
 - [CHANGES.md](CHANGES.md#c140-inofficial-fixes-to-139) lists every fix.
 

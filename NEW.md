@@ -7,7 +7,7 @@ mode's MIDI on the keyboard itself, without a computer and without loading
 anything.
 
 - Download
-  [`lumi-app-only-c2.2.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/lumi-app-only-c2.2.0-inofficial.syx)
+  [`piano-m-custom-c2.2.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/piano-m-custom-c2.2.0-inofficial.syx)
   and install it with the [installer](web/installer/).
 - The **[manual](docs/manual/)** shows the settings, page by page.
 - [CHANGES.md](CHANGES.md#c220-inofficial-new-behaviour) lists every change.

@@ -92,9 +92,10 @@
 </ul>
 
 <h2>1. Choose the firmware package</h2>
-<p>Download one first: <a href="../../packages/lumi-app-only-c1.4.0-inofficial.syx" download>c1.4.0-inofficial</a>
-  for <a href="../../stock/">stock behaviour</a>, or <a href="../../packages/lumi-app-only-c2.2.0-inofficial.syx" download>c2.2.0-inofficial</a>
-  for <a href="../../new/">new behaviour</a>. The <a href="../../#two-behaviours">overview</a> says how they differ.</p>
+<p>Download one first: <a href="../../packages/piano-m-custom-c1.4.0-inofficial.syx" download>c1.4.0-inofficial</a>
+  for <a href="../../stock/">stock behaviour</a>, or <a href="../../packages/piano-m-custom-c2.2.0-inofficial.syx" download>c2.2.0-inofficial</a>
+  for <a href="../../new/">new behaviour</a>. The <a href="../../#two-behaviours">overview</a> says how they differ.
+  Each changes only the keyboard's main program, USB included; the Bluetooth chip and the start-up code stay ROLI's.</p>
 <div class="row"><input type="file" id="package" accept=".syx"></div>
 <dl id="package-info" hidden>
   <dt>Version line</dt><dd id="info-version"></dd>
@@ -140,18 +141,21 @@
   <li>The transfer stopped part-way ("Aborted"): the keyboard still runs its firmware as before. Do not switch it off; press Install again.</li>
   <li>After the restart the keyboard stays away: when only the power LED is green, be patient and wait.
     It copies the firmware for about 15 to 20 seconds.</li>
-  <li>To go back to ROLI's firmware, install ROLI's own package for this keyboard (<code>stock-app-only-1.3.9.syx</code>) the same way.</li>
+  <li>ROLI's own firmware is not hosted here: it is ROLI's copyright. If you find ROLI's firmware for the main program
+    alone elsewhere, this page installs it the same way. It refuses ROLI's full update file, which also changes the
+    Bluetooth chip and the start-up code.</li>
 </ul>
 
 <h2>If USB stopped working after an install</h2>
-<p>The keyboard's Bluetooth chip keeps working when the firmware installed on its main processor does not.
-  Install ROLI's own package over Bluetooth:</p>
+<p>The keyboard's Bluetooth chip keeps working when its main program does not.
+  Install another package over Bluetooth:</p>
 <ol>
-  <li>Choose ROLI's package (<code>stock-app-only-1.3.9.syx</code>) in step 1, then Bluetooth in step 2.</li>
+  <li>Choose the other of the two packages in step 1 (the same one again would be skipped, as the keyboard has it
+    already), then Bluetooth in step 2.</li>
   <li>Start at once after the failed install if you can: the keyboard may still be on. If it has switched itself
     off (no light at all), first press Find keyboard so Chrome's list is already open, then press the power button
     once, for about three seconds, leaving USB connected for power. Do not press it again.</li>
-  <li>Pick the keyboard in Chrome's list within a minute: when its main processor does not start, the keyboard
+  <li>Pick the keyboard in Chrome's list within a minute: when its main program does not start, the keyboard
     stays visible over Bluetooth for only 60 seconds after switching on, and then switches itself off.
     Once connected, there is no hurry.</li>
   <li>Only the power button may light, steady green, while the other lights stay dark. When only the power LED is

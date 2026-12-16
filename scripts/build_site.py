@@ -30,7 +30,7 @@ from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_release import RELEASES  # noqa: E402  (version, ..., package sha256)
+from build_release import RELEASES, package_name  # noqa: E402  (version, ..., package sha256)
 
 # Every page is a directory's index.html, linked as 'dir/': static hosts that hide '.html'
 # (Cloudflare redirects /x.html to /x) then serve each link with 200.
@@ -51,7 +51,7 @@ UNDER = {"docs/script-manual/": ("stock/", "Script manual"), "docs/manual/": ("n
 PRODUCT = "ROLI Piano M"  # its name in the breadcrumbs: maj7.ch's project registry
 PROJECT = "piano-m-custom"  # its id there
 PACKAGES = "packages/"  # where the site serves the packages
-PACKAGE_SHA256 = {f"lumi-app-only-{r[0]}.syx": r[-1] for r in RELEASES}
+PACKAGE_SHA256 = {package_name(r[0]): r[-1] for r in RELEASES}
 
 # maj7.ch's shared look (colours, fonts and base styles as --maj7-* variables) and its header
 # and footer elements. Always their full addresses, since a copy of the site may be served

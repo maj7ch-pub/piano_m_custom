@@ -164,7 +164,7 @@ export function decodePackage(blob) {
   const commands = messages.map((m) => m[5]);
   if (fields.A || fields.a || fields.B || fields.b || fields.S || fields.s
       || commands.some((c) => c === 4 || c === 7)) {
-    throw new PackageError("the package also updates the Bluetooth chip or the bootloader; only STM32 application packages are sent");
+    throw new PackageError("it also changes the Bluetooth chip or the start-up code, as ROLI's full update file does; this page installs only packages that change the main program alone");
   }
   if (!fields.M || !fields.m) throw new PackageError("the package carries no STM32 application");
   if (commands[0] !== 0 || commands[commands.length - 1] !== 1

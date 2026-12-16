@@ -15,7 +15,7 @@ const RESEARCH = join(ROOT, "rea/installer-artifacts");
 const ARTIFACTS = process.env.LUMI_PACKAGES || (existsSync(RESEARCH) ? RESEARCH : join(ROOT, "release"));
 const VENV = join(ROOT, ".venv/bin/python");
 const PYTHON = process.env.PYTHON || (existsSync(VENV) ? VENV : "python3");
-const NEW = join(ARTIFACTS, "lumi-app-only-c1.4.0-inofficial.syx");
+const NEW = join(ARTIFACTS, "piano-m-custom-c1.4.0-inofficial.syx");
 const STOCK = join(ARTIFACTS, "stock-app-only-1.3.9.syx");
 const haveArtifacts = existsSync(NEW);
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -87,7 +87,7 @@ test("damaged and unsuitable packages are refused", { skip: !haveArtifacts }, ()
   refuse(withHeader(blob, (f) => { f.V = "x-1.3.9"; }), /old-layout/);
   refuse(withHeader(blob, (f) => { f.V = "1.130.0"; }), /127/);
   refuse(withHeader(blob, (f) => { f.I = "seaboard"; }), /not for LUMI Keys/);
-  refuse(withHeader(blob, (f) => { f.A = f.M; f.a = f.m; }), /Bluetooth chip or the bootloader/);
+  refuse(withHeader(blob, (f) => { f.A = f.M; f.a = f.m; }), /also changes the Bluetooth chip or the start-up code/);
   refuse(withHeader(blob, (f) => { f.m = f.M; }), /length|checksum/);
   assert.equal(P.decodePackage(withHeader(blob, (f) => { f.V = "1.1.5"; })).versionLine, "1.1.5");
 });

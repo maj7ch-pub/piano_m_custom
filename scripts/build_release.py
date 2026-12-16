@@ -42,6 +42,13 @@ RELEASES = [
 ]
 
 
+def package_name(version):
+    """The published package's file name: the project's name and the version line (owner,
+    2026-12-16). Until then they were called lumi-app-only-<version>.syx, as the project's
+    private research packages still are."""
+    return f"piano-m-custom-{version}.syx"
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -69,7 +76,7 @@ def main():
         image = (build / "lumi_application.bin").read_bytes()
         package = F.build_stm32_only(update, image, version)
         assert F.decode(package)[1] == {5: image}
-        name = args.output / f"lumi-app-only-{version}.syx"
+        name = args.output / package_name(version)
         name.write_bytes(package)
         same = sha(image) == image_sha and sha(package) == package_sha
         equal &= same

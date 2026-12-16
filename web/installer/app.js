@@ -228,7 +228,7 @@ async function choosePackage() {
     $("package-info").hidden = false;
     pkg = { ...decoded, name: file.name };
     log(`Package ${file.name}: version line ${decoded.versionLine}, ${decoded.messages.length} messages, file SHA-256 ${fileHash}`);
-    say("Package checked: it updates the keyboard's main processor (STM32) only.");
+    say("Package checked: it changes only the keyboard's main program; the Bluetooth chip and the start-up code are left as they are.");
   } catch (error) {
     if (!(error instanceof PackageError)) throw error;
     say(`This file cannot be installed: ${error.message}.`, "error");
