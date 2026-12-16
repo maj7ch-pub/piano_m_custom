@@ -117,7 +117,13 @@ def build(output, image, replace=None, program=None):
     assert zig, "zig not found"
     program = program or os.environ.get("LUMI_PROGRAM") or None
     flags = FLAGS
-    if program is None:
+    # c2.2.0 (-DLUMI_FIX_NATIVE=1): no VM, so no built-in program to link.
+    native = "-DLUMI_FIX_NATIVE=1" in FLAGS
+    generated = output / "lumi_device_builtin.c"
+    if native:
+        assert program is None, "a build with LUMI_FIX_NATIVE has no LittleFoot program"
+        builtin = b""
+    elif program is None:
         builtin = image[BUILTIN - SLOT:BUILTIN - SLOT + BUILTIN_SIZE]
         origin = "the owner's verified stock 1.3.9 image"
     else:
@@ -125,14 +131,14 @@ def build(output, image, replace=None, program=None):
         builtin = compile_program(program, output)
         origin = f"{program.name} (built-in program instead of stock's)"
         flags = FLAGS + [f"-DLUMI_VM_BUILTIN_SIZE=0x{len(builtin):X}u"]
-    generated = output / "lumi_device_builtin.c"
-    generated.write_text(builtin_source(builtin, origin))
+    if not native:
+        generated.write_text(builtin_source(builtin, origin))
     replace = replace or {}
     assert all((ROOT / "src" / name).is_file() and name not in ORACLE for name in replace), replace
     assert all((ROOT / "src" / name).is_file() for name in ORACLE), "an oracle source is missing"
     sources = [replace.get(p.name, p) for p in sorted((ROOT / "src").glob("*.c")) if p.name not in ORACLE]
     objects = []
-    for source in sources + [generated]:
+    for source in sources + ([] if native else [generated]):
         obj = output / "obj" / (source.stem + ".o")
         obj.parent.mkdir(exist_ok=True)
         subprocess.run(clang + flags + ["-I", str(ROOT / "include"), "-I", str(ROOT / "src"),
@@ -144,12 +150,16 @@ def build(output, image, replace=None, program=None):
     subprocess.run([zig, "objcopy", "-O", "binary", str(elf_path), str(bin_path)], check=True)
     elf, binary = STARTUP.Elf(elf_path), bin_path.read_bytes()
     report = check(elf, binary, image)
+    if native:
+        vm = sorted(name for name in elf.symbols if name in ("lumi_device_builtin", "lumi_vm_native_name", "lumi_vm_hash",
+                                                             "lumi_vm_setup", "lumi_vm_write_byte"))
+        assert not vm, ("VM code or a built-in program linked", vm)
     version = subprocess.run(clang + ["--version"], capture_output=True, text=True, check=True).stdout
     report.update(boundary=__doc__, flags=flags, compiler=version.splitlines()[0],
                   sources={(str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p)): sha(p.read_bytes()) for p in sources +
                            [ROOT / "lumi_application.ld"] + sorted((ROOT / "include").glob("*.h")) +
                            ([program] if program else [])},
-                  builtin_sha256=sha(builtin), builtin_bytes=len(builtin),
+                  builtin_sha256=sha(builtin) if builtin else None, builtin_bytes=len(builtin),
                   elf_sha256=sha(elf.data), bin_sha256=sha(binary), bin_bytes=len(binary))
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     return elf, binary, report
@@ -210,7 +220,8 @@ def main():
                              "(default LUMI_PROGRAM)")
     args = parser.parse_args()
     _, binary, report = build(args.output, args.builtin_image.read_bytes(), program=args.program)
-    print(f"built-in program: {report['builtin_bytes']} bytes, sha256 {report['builtin_sha256']}")
+    print(f"built-in program: {report['builtin_bytes']} bytes, sha256 {report['builtin_sha256']}"
+          if report["builtin_sha256"] else "built-in program: none (LUMI_FIX_NATIVE: no VM)")
     print(f"lumi_application.bin: {len(binary)} bytes, {report['slot_free']} free in the slot; "
           f"stack room {report['stack_room']} (stock {report['stock_stack_room']}); sha256 {report['bin_sha256']}")
 

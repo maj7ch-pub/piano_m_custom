@@ -1,15 +1,13 @@
-// The page: the package chooser, a USB (Web MIDI) or Bluetooth (Web Bluetooth) link, the
-// install flow of scripts/device_candidate.sh (identity, package, 49, the keyboard's absence,
-// identity), and over USB the LittleFoot upload of scripts/littlefoot_upload.py --save.
-// Nothing is sent before the user presses Check, Install or Load script, and only to the port
-// or keyboard chosen.
-import { decodePackage, queryIdentity, sendUpdate, compareNumbers, hex, RESTART, ROLI, LUMI_KEYS,
-  PackageError, UpdateError, MIDI_SERVICE, MIDI_CHARACTERISTIC, BLE_PAYLOAD, blePackets,
-  BleMidiReader } from "./protocol.js";
-import { readPlan, uploadProgram, UploadError } from "./littlefoot.js";
+// The firmware installer: the package chooser, a USB (Web MIDI) or Bluetooth (Web Bluetooth)
+// link, and the install flow of scripts/device_candidate.sh (identity, package, 49, the
+// keyboard's absence, identity). The LittleFoot script is loaded by its own page, script/.
+// Nothing is sent before the user presses Check or Install, and only to the port or keyboard
+// chosen.
+import { decodePackage, sendUpdate, compareNumbers, hex, RESTART, PackageError, UpdateError,
+  MIDI_SERVICE, MIDI_CHARACTERISTIC, BLE_PAYLOAD, blePackets, BleMidiReader } from "./protocol.js";
+import { DEFAULT_PORT, openMidi, midiPorts, findPort, listPorts, Inbox, MidiLink, identify } from "./midi.js";
 
 const $ = (id) => document.getElementById(id);
-const DEFAULT_PORT = "LUMI Keys BLOCK";
 const USB_WAIT = 60; // seconds, as the scripts' --wait 60
 // Over Bluetooth the return also needs the link re-established: the Mac notices the drop
 // only after the link's supervision timeout, and reconnects once the keyboard advertises.
@@ -24,11 +22,6 @@ const USB_SKIP_PASS = 5;
 // (at most 6 s on Apple's connection parameters), so the time away is not measured; a copy
 // keeps the keyboard off Bluetooth for at least 15 s.
 const BLE_SKIP_PASS = 10;
-// The scripts, as littlefoot_compile --packets planned them (replacement/littlefoot).
-const SCRIPTS = {
-  v2: { plan: "programs/v2.packets.txt", name: "v2 script" },
-  cubic: { plan: "programs/cubic.packets.txt", name: "original script" },
-};
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const versionText = (numbers) => numbers.join(".");
 
@@ -49,12 +42,10 @@ function log(text) {
   $("log").scrollTop = $("log").scrollHeight;
 }
 
-function say(text, kind = "info", where = "status") {
-  $(where).textContent = text;
-  $(where).dataset.kind = kind;
+function say(text, kind = "info") {
+  $("status").textContent = text;
+  $("status").dataset.kind = kind;
 }
-
-const sayScript = (text, kind = "info") => say(text, kind, "script-status");
 
 function withTimeout(promise, ms, what) {
   let timer;
@@ -63,35 +54,8 @@ function withTimeout(promise, ms, what) {
   })]).finally(() => clearTimeout(timer));
 }
 
-// Names with their connected inputs and outputs.
-function ports() {
-  const names = new Map();
-  const add = (port, side) => {
-    if (port.state !== "connected") return;
-    if (!names.has(port.name)) names.set(port.name, { inputs: [], outputs: [] });
-    names.get(port.name)[side].push(port);
-  };
-  for (const port of access.inputs.values()) add(port, "inputs");
-  for (const port of access.outputs.values()) add(port, "outputs");
-  return names;
-}
-
-// The one input and one output with this name, or null.
-function findPort(name) {
-  const found = ports().get(name);
-  if (!found || found.inputs.length !== 1 || found.outputs.length !== 1) return null;
-  return { input: found.inputs[0], output: found.outputs[0] };
-}
-
 function refreshPorts() {
-  if (access === null) return updateButtons();
-  const select = $("port");
-  const previous = select.value;
-  const names = [...ports()].filter(([, p]) => p.inputs.length && p.outputs.length).map(([name]) => name).sort();
-  select.replaceChildren(...names.map((name) => new Option(name, name)));
-  if (names.includes(previous)) select.value = previous;
-  else if (names.includes(DEFAULT_PORT)) select.value = DEFAULT_PORT;
-  else select.selectedIndex = -1;
+  if (access !== null) listPorts(access, $("port"));
   updateButtons();
 }
 
@@ -111,54 +75,6 @@ function updateButtons() {
   $("package").disabled = busy;
   $("check").disabled = busy || !linkReady();
   $("install").disabled = busy || !linkReady() || pkg === null;
-  for (const radio of document.querySelectorAll("input[name=script]")) radio.disabled = busy;
-  $("load-script").disabled = busy || !usb || !linkReady();
-}
-
-// Whole SysEx messages, queued until receive() asks for them.
-class Inbox {
-  constructor() {
-    this.queue = [];
-    this.waiter = null;
-  }
-
-  push(message) {
-    if (this.waiter) {
-      const waiter = this.waiter;
-      this.waiter = null;
-      waiter(message);
-    } else {
-      this.queue.push(message);
-    }
-  }
-
-  receive(timeout) {
-    if (this.queue.length) return Promise.resolve(this.queue.shift());
-    return new Promise((resolve) => {
-      const timer = setTimeout(() => { this.waiter = null; resolve(null); }, timeout);
-      this.waiter = (message) => { clearTimeout(timer); resolve(message); };
-    });
-  }
-}
-
-class MidiLink extends Inbox {
-  constructor({ input, output }) {
-    super();
-    this.output = output;
-    this.input = input;
-    input.onmidimessage = (event) => {
-      const data = event.data;
-      if (data[0] === 0xf0 && data[data.length - 1] === 0xf7) this.push(new Uint8Array(data));
-    };
-  }
-
-  async send(message) {
-    this.output.send(message);
-  }
-
-  close() {
-    this.input.onmidimessage = null;
-  }
 }
 
 class BleLink extends Inbox {
@@ -194,7 +110,7 @@ function usbTarget() {
     identityOptional: false,
     linkDropped: () => false,
     open() {
-      const port = findPort(name);
+      const port = findPort(access, name);
       if (!port) {
         throw new UpdateError(`Need exactly one MIDI input and one output named "${name}". Plug in one keyboard only.`);
       }
@@ -238,41 +154,18 @@ function bleTarget() {
   };
 }
 
-async function identify(link, optional = false) {
-  const reply = await queryIdentity(link);
-  if (!reply) {
-    if (optional) return null;
-    throw new UpdateError("The keyboard did not answer. Is it switched on and not connected over Bluetooth, "
-      + "and are ROLI's apps and their driver stopped (see Before you start)?");
-  }
-  log(`Identity reply ${reply.raw}`);
-  if (reply.manufacturer !== ROLI) throw new UpdateError("This is not a ROLI device. Nothing was sent.");
-  if (reply.family !== LUMI_KEYS.family || reply.member !== LUMI_KEYS.member) {
-    throw new UpdateError("This ROLI device is not a LUMI Keys. Nothing was sent.");
-  }
-  return reply;
-}
-
 async function connectUsb() {
-  if (!window.isSecureContext) {
-    say("Open this page from https:// or http://localhost; browsers allow MIDI only there.", "error");
-    return;
-  }
-  if (!navigator.requestMIDIAccess) {
-    say("This browser has no Web MIDI. Use Chrome or Edge.", "error");
-    return;
-  }
   try {
-    access = await navigator.requestMIDIAccess({ sysex: true });
+    access = await openMidi();
   } catch (error) {
-    say(`MIDI access was refused (${error.name}). Allow it in the site settings and reload.`, "error");
+    say(error.message, "error");
     return;
   }
   access.addEventListener("statechange", () => { if (!busy) refreshPorts(); });
   $("connect").hidden = true;
   $("connected").hidden = false;
   refreshPorts();
-  say(ports().has(DEFAULT_PORT) ? "Keyboard found." : `No port named "${DEFAULT_PORT}". Plug the keyboard in and switch it on.`);
+  say(midiPorts(access).has(DEFAULT_PORT) ? "Keyboard found." : `No port named "${DEFAULT_PORT}". Plug the keyboard in and switch it on.`);
 }
 
 async function findKeyboard() {
@@ -352,7 +245,7 @@ async function check() {
   let link = null;
   try {
     link = await target.open();
-    const reply = await identify(link, target.identityOptional);
+    const reply = await identify(link, log, target.identityOptional);
     if (reply) {
       say(`LUMI Keys found; it reports version ${versionText(reply.version)}.`, "ok");
       setState("idle", "checked");
@@ -384,7 +277,7 @@ function watchUsbRestart(name, seconds) {
   return (async () => {
     try {
       while (elapsed() < seconds) {
-        const here = findPort(name) !== null;
+        const here = findPort(access, name) !== null;
         if (!here && gone === null) gone = elapsed();
         if (here && gone !== null) return { gone, back: elapsed() };
         await sleep(50);
@@ -430,7 +323,7 @@ async function identifyAfterRestart(target) {
     let link = null;
     try {
       link = await target.open();
-      const reply = await identify(link, target.identityOptional);
+      const reply = await identify(link, log, target.identityOptional);
       if (reply) return reply;
       last = new UpdateError("The keyboard did not report its identity after the restart.");
     } catch (error) {
@@ -461,7 +354,7 @@ async function install() {
   let sending = false;
   try {
     link = await target.open();
-    const before = await identify(link, target.identityOptional);
+    const before = await identify(link, log, target.identityOptional);
     if (before) {
       log(`Keyboard reports ${versionText(before.version)}; installing ${pkg.name}`);
     } else {
@@ -549,51 +442,6 @@ async function install() {
   }
 }
 
-// The chosen script, loaded and saved over USB as littlefoot_upload.py --save --send does:
-// identity, topology (one keyboard), the upload, saveProgramAsDefault, endAPIMode.
-async function loadScript() {
-  const script = SCRIPTS[document.querySelector("input[name=script]:checked").value];
-  busy = true;
-  updateButtons();
-  setState("loading");
-  $("script-progress").value = 0;
-  let link = null;
-  try {
-    const response = await fetch(script.plan);
-    if (!response.ok) throw new UploadError(`the page could not read ${script.plan} (HTTP ${response.status})`);
-    const groups = readPlan(await response.text());
-    $("script-progress").max = groups.reduce((n, group) => n + group.length, 0);
-    link = usbTarget().open();
-    const reply = await identify(link);
-    log(`Keyboard reports ${versionText(reply.version)}; loading the ${script.name} (${script.plan})`);
-    sayScript(`Loading the ${script.name}. Do not unplug the keyboard.`);
-    await uploadProgram(link, groups, {
-      say: log,
-      progress: (done) => { $("script-progress").value = done; },
-    });
-    await sleep(300); // as littlefoot_upload.py: let endAPIMode leave
-    log("saveProgramAsDefault and endAPIMode sent: the keyboard stores the script.");
-    sayScript(`The ${script.name} is loaded and stored. The keyboard runs it now and keeps it when switched off.`, "ok");
-    setState("done", "script-loaded");
-  } catch (error) {
-    if (error instanceof UploadError) {
-      log(`Script not loaded: ${error.message}`);
-      sayScript(`Not loaded: ${error.message}. The keyboard keeps the script it had.`, "error");
-    } else if (error instanceof UpdateError) {
-      log(error.message);
-      sayScript(error.message, "error");
-    } else {
-      log(`Unexpected error: ${error.stack || error}`);
-      sayScript(`Unexpected error: ${error.message}`, "error");
-    }
-    setState("failed");
-  } finally {
-    if (link) link.close();
-    busy = false;
-    refreshPorts();
-  }
-}
-
 window.addEventListener("beforeunload", (event) => {
   if (busy) event.preventDefault();
 });
@@ -603,6 +451,5 @@ $("find").addEventListener("click", findKeyboard);
 $("package").addEventListener("change", choosePackage);
 $("check").addEventListener("click", check);
 $("install").addEventListener("click", install);
-$("load-script").addEventListener("click", loadScript);
 setState("idle");
 updateButtons();

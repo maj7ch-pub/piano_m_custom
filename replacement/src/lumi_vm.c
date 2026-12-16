@@ -1,3 +1,8 @@
+#include "lumi_fix.h"
+
+/* c2.2.0 has no VM (LUMI_FIX_NATIVE): src/lumi_native.c in its place. */
+#if !LUMI_FIX_NATIVE
+
 #include "lumi_checks.h"
 #include "lumi_diag.h"
 #include "lumi_vm_core.h"
@@ -3192,3 +3197,7 @@ int lumi_vm_save(lumi_vm *vm, const lumi_vm_env *env)
     lumi_vm_save_program(&c);
     return c.status;
 }
+
+#else
+typedef int lumi_vm_unused;
+#endif

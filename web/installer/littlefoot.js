@@ -3,6 +3,19 @@
 // upload renumbers it for the keyboard's topology index and packet counter, as the Python tool
 // does, so the page sends the Python tool's messages byte for byte (test/littlefoot.test.mjs).
 // docs/LITTLEFOOT_TOOL.md gives the sequence and its sources in ROLI's code. No DOM, no Web MIDI.
+import { compareNumbers } from "./protocol.js";
+
+// The firmware the script is for, by the version the keyboard reports (its identity reply):
+// below 2.0.0, that is ROLI's 1.3.9 and c1.4.0-inofficial, "fits". From 2.2.0
+// (c2.2.0-inofficial) the firmware runs no LittleFoot program: "no-scripts". 2.0.0 to 2.1.x
+// (c2.0.0 and c2.1.0-inofficial, withdrawn) run programs but shape the velocity themselves, so
+// the script would not play as on stock: "own-velocity".
+export const NO_SCRIPTS_FROM = [2, 2, 0], OWN_VELOCITY_FROM = [2, 0, 0];
+export function scriptFirmware(version) {
+  if (compareNumbers(version, NO_SCRIPTS_FROM) >= 0) return "no-scripts";
+  if (compareNumbers(version, OWN_VELOCITY_FROM) >= 0) return "own-velocity";
+  return "fits";
+}
 
 export const HEADER = Uint8Array.of(0xf0, 0x00, 0x21, 0x10, 0x77);
 export const BEGIN_API = 0, TOPOLOGY = 1, END_API = 2, PING = 3, SAVE = 5;

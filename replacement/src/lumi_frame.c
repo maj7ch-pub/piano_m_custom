@@ -37,6 +37,15 @@ static void emit(void *context, const lumi_keys_event *event)
             status = LUMI_KEYS_UNSUPPORTED;
             break;
         }
+#if LUMI_NATIVE_FRAME_RATE
+        /* c2.2.0: the program's handler in the frame, when the queue holds nothing before
+         * it (the scheduler's tasks do not preempt one another). */
+        if (lumi_native_key(c, 9u + event->kind - LUMI_KEYS_KEY_STRIKE, event->key, event->value[0],
+                            event->value[1])) {
+            status = c->status;
+            break;
+        }
+#endif
         status = lumi_vm_queue(c->vm, 9u + event->kind - LUMI_KEYS_KEY_STRIKE, event->key,
                                  event->value[0], event->value[1]);
         break;

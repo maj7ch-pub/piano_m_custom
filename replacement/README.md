@@ -18,14 +18,16 @@ reproduces, and some point to research notes that are not published.
   `lumi_lighting`), joined keyboards (`lumi_topology`), the LittleFoot VM
   (`lumi_vm_*`), the scheduler and start-up (`lumi_sched`, `lumi_boot`,
   `lumi_startup`), and the application that wires them up (`lumi_application*`).
+  c2.2.0-inofficial builds no VM: `lumi_custom` is our script in C, and
+  `lumi_native` runs it where the VM ran programs.
 - `tests/`: host unit tests, one `test_lumi_*.c` per module and one
   `test_fix_*.c` per group of fixes.
 - `tools/`: the image build (`build_application.py`) and the test runners.
-- `littlefoot/`: the two scripts: `CustomRoliPianoM.littlefoot` (v2's, with
-  the velocity curve page, built into c2.1.0-inofficial as
-  `CustomRoliPianoM.bin`, compiled, which this repository does not hold) and
-  `CustomRoliPianoM.cubic.littlefoot` (the original, with the velocity curve in
-  the script and no curve page).
+- `littlefoot/`: the two scripts: `CustomRoliPianoM.cubic.littlefoot` (the
+  original, with the velocity curve in the script and no curve page; the
+  script loader offers it for stock behaviour) and
+  `CustomRoliPianoM.littlefoot` (v2's, with the velocity curve page; the
+  source of `src/lumi_custom.c`, which c2.2.0-inofficial runs in its place).
 - `m1/`: an early minimal application (clocks, the link's heartbeat, the
   version reply), kept as a build and link check; not part of the firmware
   and never run on a keyboard.
@@ -42,9 +44,13 @@ Fixes marked `LUMI_FIX_HELD` are written and tested but not in the released
 images.
 
 c1.4.0-inofficial is the device image with the velocity switches V6, V7 and V8
-off (and so V11, V13 and V14, which need them); c2.1.0-inofficial has them on.
+off (and so V11, V13 and V14, which need them). c2.2.0-inofficial has them
+on, and `LUMI_FIX_NATIVE`: no LittleFoot VM, our script's behaviour in C.
 V14 is the velocity curve page's curve: the firmware bends V13's velocity
-through the mark the script stores in config 76.
+through the mark page 4 stores in config 76. `LUMI_FIX_NATIVE` is off by
+default; with it, `LUMI_NATIVE_FRAME_RATE` (the expression every scan frame)
+and `LUMI_NATIVE_SCRIPT_FIXES` (the script's own bugs) are on unless set to
+0, which gives the script exactly as the VM runs it.
 
 ## Build
 
@@ -62,8 +68,9 @@ CLANG=/path/to/clang python3 replacement/tools/build_application.py --output bui
 LittleFoot program from it into the build directory only. `--program` builds
 in another program instead: a compiled `.bin`, or a LittleFoot source when
 `LITTLEFOOT_COMPILE` names a compiler. `LUMI_EXTRA_FLAGS` adds compiler flags,
-such as switches. `scripts/build_release.py` builds both released packages
-this way from ROLI's update file.
+such as switches; with `-DLUMI_FIX_NATIVE=1` the image has no program and
+`--program` is refused. `scripts/build_release.py` builds both released
+packages this way from ROLI's update file.
 
 ## Tests
 

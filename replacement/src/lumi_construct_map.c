@@ -175,7 +175,9 @@ _Static_assert(sizeof(((lumi_key_state *)0)->range) == 8 && sizeof(((lumi_key_st
                "key pairs");
 _Static_assert(sizeof(((lumi_store_record *)0)->name) == 17 && sizeof(((lumi_store_record *)0)->data.address) == 4,
                "store record");
+#if !LUMI_FIX_NATIVE
 _Static_assert(sizeof(((lumi_vm *)0)->id[0]) == 2, "native id");
+#endif
 
 /* Where one stock byte is. */
 enum { CELL_BYTE, CELL_VM, CELL_VALUE, CELL_RING };
@@ -323,10 +325,15 @@ static int record_cell(const lumi_construct_map *m, unsigned int kind, uint32_t 
         typed = (uint8_t *)&env->store->record[i];
         break;
     default:
+#if LUMI_FIX_NATIVE
+        /* No VM, so no native table (lumi_vm.h): stock's bytes are the backing's. */
+        return byte_cell(c, (uint8_t *)m->backing + r->backing + offset);
+#else
         if (m->vm == NULL)
             return 0;
         typed = (uint8_t *)&m->vm->id[i];
         break;
+#endif
     }
     f = find_field(r, k);
     if (f != NULL)

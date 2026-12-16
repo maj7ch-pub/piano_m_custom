@@ -1132,8 +1132,9 @@ static int held_frame(lumi_keys *engine, unsigned int index, const lumi_sensor_p
         return 0;
     bend = bend_value(config, key->glide);
     if (config->key_handler == LUMI_KEYS_HANDLER_LITTLEFOOT) {
-        /* One press and one move callback per 20 held frames. */
-        if (key->held_ticks > 19) {
+        /* One press and one move callback per 20 held frames; c2.2.0's native program
+         * (LUMI_NATIVE_FRAME_RATE) takes them every frame. */
+        if (LUMI_NATIVE_FRAME_RATE ? key->held_ticks >= 0 : key->held_ticks > 19) {
             emit_callback(result, index, LUMI_KEYS_KEY_PRESS, key->pressure, key->velocity);
             emit_callback(result, index, LUMI_KEYS_KEY_MOVE, bend, key->pressure);
             key->held_ticks = 0;

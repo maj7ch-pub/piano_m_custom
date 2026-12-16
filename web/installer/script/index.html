@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ROLI Piano M script loader</title>
+<!-- maj7.ch's shared look and its header and footer elements, as on the installer page (../). -->
+<link rel="stylesheet" href="https://maj7.ch/maj7.css">
+<script src="https://maj7.ch/maj7.js"></script>
+<style>
+  :root { --ok: #4cc38a; --warn: #f0a845; --error: #ff6b6b;
+          --rule: color-mix(in srgb, var(--maj7-muted) 30%, transparent); }
+  /* The frame and the tabs as on the installer page and in scripts/build_site.py. */
+  body { margin: 0; accent-color: var(--maj7-accent); }
+  .page { max-width: var(--maj7-page-width, 1536px); margin: 0 auto; box-sizing: border-box;
+          padding: 0 var(--maj7-page-gutter, clamp(16px, 4vw, 48px)) 3rem; font-size: 17px; line-height: 1.55; }
+  .page > main { max-width: 52rem; padding-top: 8px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0 1.4rem; padding: 14px 0 0; font-family: var(--maj7-sans);
+          font-size: 15px; line-height: 1.5; letter-spacing: 0.02em; border-bottom: 1px solid var(--rule); }
+  .tabs a { color: var(--maj7-text); text-decoration: none; padding-bottom: 10px;
+            border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs a:hover { color: var(--maj7-ink); }
+  .tabs a[aria-current] { color: var(--maj7-accent); border-bottom-color: var(--maj7-accent); }
+  h1 { font-family: var(--maj7-serif); font-style: italic; font-weight: 400; font-size: 2.2rem; line-height: 1.2;
+       margin: 1.6rem 0 0.3rem; }
+  h2 { font-size: 1.3rem; margin-top: 2.2rem; }
+  .note { color: var(--maj7-muted); margin-top: 0; }
+  li { margin: 0.3rem 0; }
+  .page a:hover { text-decoration-color: var(--maj7-accent); }
+  label, select, summary, .row, .status { font-family: var(--maj7-sans); }
+  code { font-size: 0.85em; background: color-mix(in srgb, var(--maj7-muted) 14%, transparent); padding: 0.1em 0.35em; border-radius: 3px; overflow-wrap: anywhere; }
+  code.command { display: block; width: fit-content; max-width: 100%; margin: 0.3rem 0; padding: 0.3em 0.6em; user-select: all; }
+  button { font: 600 0.95rem var(--maj7-sans); padding: 0.5rem 1.2rem; border-radius: 6px; border: 1px solid var(--maj7-accent); background: var(--maj7-accent); color: var(--maj7-bg); cursor: pointer; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  select { font: inherit; font-family: var(--maj7-sans); max-width: 100%; }
+  [hidden] { display: none !important; }
+  .row { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin: 0.6rem 0; }
+  progress { width: 100%; height: 1rem; }
+  .status { padding: 0.7rem 0.9rem; border-left: 4px solid var(--maj7-muted); background: var(--maj7-bg-low); color: var(--maj7-text); min-height: 1.5em; }
+  .status[data-kind=ok] { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .status[data-kind=warn] { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+  .status[data-kind=error] { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
+  #log { font: 12px/1.4 ui-monospace, Menlo, monospace; max-height: 14rem; overflow: auto; white-space: pre-wrap; background: var(--maj7-bg-low); border: 1px solid var(--rule); color: var(--maj7-text); padding: 0.6rem; }
+</style>
+<!-- A module: it runs once the page is parsed, as at the end of <body>. -->
+<script type="module" src="script.js"></script>
+</head>
+<body data-state="idle" data-transport="usb">
+<maj7-header project="piano-m-custom">
+  <a href="../../../">ROLI Piano M</a>
+  <a href="../../../stock/">Stock behaviour</a>
+  <a href="./" aria-current="page">Script loader</a>
+</maj7-header>
+<div class="page">
+<nav class="tabs" aria-label="ROLI Piano M"><a href="../../../">Overview</a> <a href="../../../stock/" aria-current="true">Stock behaviour</a> <a href="../../../new/">New behaviour</a> <a href="../">Installer</a> <a href="../../../changes/">Changes</a></nav>
+<main>
+<h1>ROLI Piano M script loader</h1>
+<p class="note">Unofficial; not made or supported by ROLI. Loads our LittleFoot script onto a Piano M, formerly
+  called the LUMI Keys BLOCK, that runs stock behaviour: firmware c1.4.0-inofficial or ROLI's own 1.3.9. Over USB.</p>
+
+<p>The keyboard runs a small program, a LittleFoot script, that turns your playing into MIDI and lights its keys.
+  Ours runs in place of ROLI's built-in one and lets you change its settings on the keyboard itself, without a
+  computer: the brightness, the velocity and pressure ranges, smoothing, pitch bend and each mode's MIDI. The
+  <a href="../../../docs/script-manual/">script manual</a> shows how.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Use Chrome or Edge on macOS, Windows or ChromeOS, or Chrome on Android.
+    Safari, Firefox, iPhone and iPad cannot load the script.</li>
+  <li>The keyboard must run c1.4.0-inofficial or ROLI's 1.3.9; the <a href="../">installer</a> puts
+    c1.4.0-inofficial on it. c2.2.0-inofficial runs no script: it has these settings built in. The page asks the
+    keyboard for its version first and loads nothing on other firmware.</li>
+  <li>Quit ROLI Connect, ROLI Dashboard and other apps that talk to the keyboard.
+    On a Mac, ROLI's background "ROLI Hardware Driver" keeps running after they quit. Stop it in Terminal with
+    <code class="command">launchctl bootout gui/$(id -u)/com.roli.roliblocksserver</code>
+    It starts again at your next login or when you open a ROLI app.</li>
+  <li>Plug in only this keyboard, over USB, and disconnect it from Bluetooth: while it is connected over
+    Bluetooth, it answers there instead of over USB. It must not be joined to another keyboard.</li>
+</ul>
+
+<h2>1. Connect</h2>
+<p class="note">The browser asks once whether this page may control your MIDI devices. The page sends nothing until you press Load script.</p>
+<div class="row">
+  <button id="connect">Allow MIDI access</button>
+  <span id="connected" hidden>
+    <label for="port">Keyboard port</label>
+    <select id="port"></select>
+  </span>
+</div>
+
+<h2>2. Load the script</h2>
+<p>It takes a few seconds. The keyboard stores the script and keeps it when switched off; from then on it runs
+  in place of ROLI's built-in program. To remove it again, hold Octave − and Octave + and press Mode: this
+  factory reset brings back ROLI's built-in program and every setting's default.</p>
+<div class="row"><button id="load-script">Load script</button></div>
+<progress id="progress" value="0" max="1"></progress>
+<p id="status" class="status" role="status" aria-live="polite">Allow MIDI access and choose the keyboard's port in step 1.</p>
+
+<details>
+  <summary>Log</summary>
+  <pre id="log"></pre>
+</details>
+</main>
+</div>
+
+<maj7-footer></maj7-footer>
+</body>
+</html>

@@ -1,4 +1,5 @@
-"""Build the website: the README, CHANGES.md, the manual, the installer page and the packages.
+"""Build the website: the README, the two behaviours' pages, CHANGES.md, the two manuals, the
+installer and script loader pages, and the packages.
 
     python3 scripts/build_site.py [--output _site] [--packages release]
 
@@ -33,12 +34,20 @@ from build_release import RELEASES  # noqa: E402  (version, ..., package sha256)
 
 # Every page is a directory's index.html, linked as 'dir/': static hosts that hide '.html'
 # (Cloudflare redirects /x.html to /x) then serve each link with 200.
-PAGES = {"README.md": "index.html", "CHANGES.md": "changes/index.html",
-         "docs/manual/README.md": "docs/manual/index.html"}
-COPY = {"docs/manual/img/": (), "web/installer/": ("README.md", "package.json", "test/")}
-# The product's own tabs, under the site's header. web/installer/index.html has them too.
-NAV = [("", "Overview"), ("web/installer/", "Installer"), ("docs/manual/", "Manual"),
-       ("changes/", "Changes")]
+PAGES = {"README.md": "index.html", "STOCK.md": "stock/index.html", "NEW.md": "new/index.html",
+         "CHANGES.md": "changes/index.html",
+         "docs/manual/README.md": "docs/manual/index.html",
+         "docs/script-manual/README.md": "docs/script-manual/index.html"}
+COPY = {"docs/manual/img/": (), "docs/script-manual/img/": (),
+        "web/installer/": ("README.md", "package.json", "test/")}
+# The product's own tabs, under the site's header. web/installer/index.html and
+# web/installer/script/index.html have them too.
+NAV = [("", "Overview"), ("stock/", "Stock behaviour"), ("new/", "New behaviour"),
+       ("web/installer/", "Installer"), ("changes/", "Changes")]
+# Pages under a tab: their tab, and their name in the breadcrumbs. The tab is marked
+# aria-current="true" on them, "page" being the page itself. web/installer/script/ (the
+# script loader, under Stock behaviour) is written by hand the same way.
+UNDER = {"docs/script-manual/": ("stock/", "Script manual"), "docs/manual/": ("new/", "Manual")}
 PRODUCT = "ROLI Piano M"  # its name in the breadcrumbs: maj7.ch's project registry
 PROJECT = "piano-m-custom"  # its id there
 PACKAGES = "packages/"  # where the site serves the packages
@@ -67,7 +76,7 @@ STYLE = """
   .tabs a { color: var(--maj7-text); text-decoration: none; padding-bottom: 10px;
             border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs a:hover { color: var(--maj7-ink); }
-  .tabs a[aria-current=page] { color: var(--maj7-accent); border-bottom-color: var(--maj7-accent); }
+  .tabs a[aria-current] { color: var(--maj7-accent); border-bottom-color: var(--maj7-accent); }
   .page a:hover { text-decoration-color: var(--maj7-accent); }
   h1 { font-family: var(--maj7-serif); font-style: italic; font-weight: 400; font-size: 2.2rem; line-height: 1.2;
        margin: 1.6rem 0 0.8rem; }
@@ -231,11 +240,15 @@ def render(site, md, source, page):
     site_name = "ROLI Piano M firmware, inofficial"
     full = site_name if page == "index.html" else f"{title or source} · {site_name}"
     here = page[:-len("index.html")] if page.endswith("index.html") else page
+    tab, name = UNDER.get(here, (here, None))  # a page under a tab: that tab, and the page's name
     current = ' aria-current="page"'
-    nav = " ".join(f'<a href="{html.escape(relative(page, t))}"{current if t == here else ""}>{n}</a>'
-                   for t, n in NAV)
-    # The breadcrumbs after maj7.ch's own: the product's top page, then this page.
-    trail = [("", PRODUCT)] + [(t, n) for t, n in NAV if t and t == here]
+
+    def mark(t):
+        return current if t == here else ' aria-current="true"' if t == tab else ""
+
+    nav = " ".join(f'<a href="{html.escape(relative(page, t))}"{mark(t)}>{n}</a>' for t, n in NAV)
+    # The breadcrumbs after maj7.ch's own: the product's top page, the tab, then a page under it.
+    trail = [("", PRODUCT)] + [(t, n) for t, n in NAV if t and t == tab] + ([(here, name)] if name else [])
     crumbs = "\n".join(f'  <a href="{html.escape(relative(page, t))}"{current if t == here else ""}>'
                        f"{html.escape(n)}</a>" for t, n in trail)
     return TEMPLATE.format(title=html.escape(full), maj7_css=MAJ7_CSS, maj7_js=MAJ7_JS, style=STYLE,

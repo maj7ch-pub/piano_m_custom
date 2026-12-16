@@ -19,7 +19,7 @@ SOURCES = ["src/lumi_keys.c", "src/lumi_stock_velocity.c", "src/lumi_stock_trans
            "src/lumi_store.c", "src/lumi_chord.c", "src/lumi_queue.c", "src/lumi_midi_out.c",
            "src/lumi_packet.c", "src/lumi_config.c", "src/lumi_clock.c", "src/lumi_topology.c",
            "src/lumi_midi_in.c", "src/lumi_vm.c", "src/lumi_vm_natives.c", "src/lumi_vm_packet.c",
-           "src/lumi_sched.c", "src/lumi_scan.c", "src/lumi_consumer.c", "src/lumi_service.c",
+           "src/lumi_native.c", "src/lumi_custom.c", "src/lumi_sched.c", "src/lumi_scan.c", "src/lumi_consumer.c", "src/lumi_service.c",
            "src/lumi_periodic.c", "src/lumi_usb.c", "src/lumi_leds.c", "src/lumi_lighting.c",
            "src/lumi_buttons.c", "src/lumi_nordic.c", "src/lumi_boot.c", "src/lumi_construct.c",
             "src/lumi_construct_native.c", "src/lumi_config_shared.c", "src/lumi_vm_shared.c", "src/lumi_queue_shared.c",

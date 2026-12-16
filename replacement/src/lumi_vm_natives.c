@@ -5,6 +5,11 @@
  * the object itself, and a call reaching it through another context stops at
  * stock's first access.
  */
+#include "lumi_fix.h"
+
+/* c2.2.0 has no VM (LUMI_FIX_NATIVE): src/lumi_custom.c has its program's natives. */
+#if !LUMI_FIX_NATIVE
+
 #include "lumi_vm_core.h"
 
 #include <stddef.h>
@@ -2093,3 +2098,7 @@ const char *lumi_vm_native_name(unsigned int index)
 {
     return lumi_vm_natives[index].name;
 }
+
+#else
+typedef int lumi_vm_natives_unused;
+#endif

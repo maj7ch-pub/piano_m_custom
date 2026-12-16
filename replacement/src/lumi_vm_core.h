@@ -215,6 +215,23 @@ void lumi_vm_save_program(lumi_vm_call *c);
 void lumi_vm_load_program(lumi_vm_call *c);
 void lumi_vm_factory_reset(lumi_vm_call *c);
 
+#if LUMI_FIX_NATIVE
+/* c2.2.0 (docs/fixes/v2-6.md): no VM. lumi_native.c keeps the calls above; lumi_custom.c is
+ * the owner's program, its handlers run where the VM ran them. */
+
+/* What the VM did after a handler: the error logged with a host in charge, the display
+ * committed. */
+void lumi_native_after(lumi_vm_call *c);
+/* A key's event (id 9..12: strike, press, move, lift) straight to the program, when the queue
+ * would deliver it next; 1 when it did, 0 to queue it. */
+int lumi_native_key(lumi_vm_call *c, uint32_t id, uint32_t key, uint32_t b, uint32_t d);
+
+void lumi_custom_initialise(lumi_vm_call *c);
+void lumi_custom_repaint(lumi_vm_call *c);
+void lumi_custom_button(lumi_vm_call *c, uint32_t index, int down);
+void lumi_custom_key(lumi_vm_call *c, uint32_t id, uint32_t key, uint32_t b, uint32_t d);
+#endif
+
 /* lumi_vm_natives.c: the natives in stock's table order. */
 const char *lumi_vm_native_name(unsigned int index);
 /* A native's result (r0), with the arguments at sp: args, never NULL, the

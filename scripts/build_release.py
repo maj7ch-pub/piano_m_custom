@@ -4,10 +4,12 @@
 
 - c1.4.0-inofficial, fixed stock: the fixes of docs/FIXES.md as on 2026-11-27 (fixes-7), with
   ROLI's built-in program copied from ROLI's update;
-- c2.1.0-inofficial, v2: those fixes, the velocity work V6-V8, V11, V13 and the velocity curve
-  page's curve V14, and the owner's script with that page
-  (replacement/littlefoot/CustomRoliPianoM.bin) built in. It replaces c2.0.0-inofficial (V14 off,
-  the script without the page; owner, 2026-12-16), which this script at commit faccaba builds.
+- c2.2.0-inofficial, v2: those fixes, the velocity work V6-V8, V11, V13 and the velocity curve
+  page's curve V14, and the owner's script's whole behaviour native in the firmware, with no
+  LittleFoot VM and no built-in program (LUMI_FIX_NATIVE, docs/fixes/v2-6.md). It replaces
+  c2.1.0-inofficial (the VM running the owner's script, replacement/littlefoot/CustomRoliPianoM.bin,
+  built in; owner, 2026-12-16), which this script at commit b82f416 builds, as it builds
+  c2.0.0-inofficial at commit faccaba.
 
 ROLI's update supplies the stock application image (the build checks its vectors against it,
 and the fixed-stock image takes ROLI's built-in program from it) and the packages' header
@@ -34,9 +36,9 @@ RELEASES = [
     ("c1.4.0-inofficial", "fixed stock", "-DLUMI_FIX_V6=0 -DLUMI_FIX_V7=0 -DLUMI_FIX_V8=0", None,
      "f97ded5a4d0f99d75518f60a5e8db406b1701a1f7e6a4985f63b5886217fddd7",
      "c4285e8348e152326ed0b0919b277244225fdb8ab85b8508e6bc01ebb37b5ed7"),
-    ("c2.1.0-inofficial", "v2", "", ROOT / "replacement/littlefoot/CustomRoliPianoM.bin",
-     "7155e6e45d42beec37699be327440e6e5dec48c3890d72729c27fccc8a27b5b5",
-     "8bb3cddb0e22ce53d5a1bb186932372e05d1320715e16be348f33ac083436cb2"),
+    ("c2.2.0-inofficial", "v2, native", "-DLUMI_FIX_NATIVE=1", None,
+     "017adaa7959f619824f5b170dcdfc2f7ed85a7f5f2dd0721614b7834ae77cb11",
+     "0e55a43be0ade89c3b3f663da7f92b537f64d7bfaf0e4ea4257d71898edcca4b"),
 ]
 
 

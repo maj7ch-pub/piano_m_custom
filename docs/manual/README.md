@@ -1,17 +1,19 @@
 # Settings on the keyboard: the manual
 
-Our LittleFoot script lets you change how a Piano M or LUMI Keys BLOCK plays
-on the keyboard itself, without a computer. It is built into firmware
-c2.1.0-inofficial; on c1.4.0-inofficial and on ROLI's 1.3.9, load the
-original script with step 4 of the [installer page](../../web/installer/).
-The original script has the same settings but one: the velocity curve,
-page 4 here, needs c2.1.0's firmware. Its pages are this manual's without
-page 4, so its page 4 is page 5 here, and so on.
+Firmware c2.2.0-inofficial lets you change how a Piano M or LUMI Keys BLOCK
+plays on the keyboard itself, without a computer. The settings are built into
+the firmware: there is no script to load.
+
+They are the settings of our LittleFoot script, plus page 4, the velocity
+curve. The script itself is for stock behaviour, on c1.4.0-inofficial; its
+own [script manual](../script-manual/) has the same pages but page 4. Both
+store the settings in the same place, so the ones made with the script stay
+when you install c2.2.0.
 
 In the pictures the keys are numbered 1 to 24 from the left, and the three
 buttons are drawn as a column: Mode, Octave − and Octave +. A dashed outline
-means blinking; hatching means no light. The colours are the ones the script
-asks for; on the keyboard they look somewhat different.
+means blinking; hatching means no light. The colours are the ones the
+firmware asks for; on the keyboard they look somewhat different.
 [All pictures on one page](img/overview.png).
 
 ## Playing
@@ -134,6 +136,13 @@ more slowly for a higher value. Key 1 means no smoothing: aftertouch or pitch
 bend follows your hand at once. Higher keys make it follow more slowly and
 smoothly.
 
+The firmware moves each held key's aftertouch and pitch bend with every scan
+of the keys, about a thousand times a second, where the script did so 50
+times a second. It sends a value whenever it changes: up to 90 times a
+second with one key held, less often the more keys are held, never less
+often than the script. Both also start sooner after a strike. A smoothing
+setting takes as long to follow your hand as it did with the script.
+
 ![Page 7: pressure smoothing](img/page-7.svg)
 
 ![Page 10: pitch-bend smoothing](img/page-10.svg)
@@ -175,7 +184,7 @@ The keyboard also switches itself off. On a USB cable it stays on only while
 an app on the computer has its MIDI open: with no such app, it switches off
 about a minute after you switch it on, or about a minute after the last app
 lets go. The cable alone does not keep it on; a Bluetooth MIDI connection
-does. This is ROLI's original behaviour; neither firmware changes it.
+does. This is ROLI's original behaviour; neither of our firmwares changes it.
 
 ## Things to know
 

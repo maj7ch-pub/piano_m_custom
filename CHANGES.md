@@ -1,20 +1,26 @@
 # What changes compared with ROLI's firmware 1.3.9
 
-There are two firmwares. Both replace only the keyboard's main application;
-the Bluetooth chip's firmware and the bootloaders stay as they are.
+There are two firmwares, one for each behaviour. Both replace only the
+keyboard's main application; the Bluetooth chip's firmware and the
+bootloaders stay as they are.
 
-- **c1.4.0-inofficial**: 1.3.9 with its bugs fixed. Velocity works as in 1.3.9
-  (apart from one fix for very hard strikes), and ROLI's built-in program is
-  kept.
-- **c2.1.0-inofficial**: everything in c1.4.0, plus new velocity and release
-  handling, a velocity curve you set on the keyboard, and our own built-in
-  program in place of ROLI's. It replaces c2.0.0-inofficial, which had all
-  of this but the velocity curve.
+- **c1.4.0-inofficial**, [stock behaviour](STOCK.md): 1.3.9 with its bugs
+  fixed. Velocity works as in 1.3.9 (apart from one fix for very hard
+  strikes), and ROLI's built-in program is kept.
+- **c2.2.0-inofficial**, [new behaviour](NEW.md): c1.4.0's fixes, plus new
+  velocity and release handling, and the settings of our LittleFoot script
+  built into the firmware, a velocity curve among them, in place of the
+  LittleFoot runtime. It replaces c2.0.0 and c2.1.0-inofficial, which ran
+  our script on the runtime.
 
 Neither is made or supported by ROLI. Settings are stored in the same format
 as in 1.3.9, so a keyboard can go back to ROLI's firmware and forward again.
 
-## Both firmwares
+## c1.4.0-inofficial: fixes to 1.3.9
+
+c2.2.0-inofficial has these fixes too. It runs no LittleFoot program, so of
+those under LittleFoot programs only one concerns it: notes ended with
+velocity 0 by a joined keyboard.
 
 ### Notes and chords
 
@@ -143,9 +149,10 @@ the keyboard.
 - Needless work in every key scan is gone: each scan frame takes 27 to 55 µs
   less.
 
-## v2 only (c2.1.0-inofficial)
+## c2.2.0-inofficial: new behaviour
 
-Everything above, plus the following.
+The fixes above (of those for LittleFoot programs, only the one for notes
+ended with velocity 0), plus the following.
 
 ### Playing and velocity
 
@@ -170,25 +177,30 @@ Everything above, plus the following.
   velocity 1 for the softest sixth of their strikes.
 - **Low velocity sensitivity settings** could make a black key struck at its
   hardest give velocity 1 (in 1.3.9 at settings up to 40, in c1.4.0 up to 22).
-  That is gone. The curve is tuned for sensitivity 48, which the built-in
-  program sets; another value bends it louder or softer, as in 1.3.9, within
-  1 to 127.
-- **Your own velocity curve** (new in c2.1.0). Page 4 of the built-in
-  program's settings chooses which strike comes out as velocity 64, from 5
-  to 121. The firmware bends every strike's velocity through that point,
-  from 0 to 127, smoothly and always rising: a higher point makes playing
-  softer, a lower one louder. As the firmware comes, the point is 64 and
-  every velocity passes unchanged, as in c2.0.0. If the keyboard is set to
-  send one fixed velocity for every strike, that velocity is not bent. The
-  point is kept as a program's user setting 12: another program that uses
-  that setting for something else bends the velocity too.
+  That is gone. The curve is tuned for sensitivity 48, which the firmware
+  sets; another value bends it louder or softer, as in 1.3.9, within 1 to 127.
+- **Your own velocity curve.** Page 4 of the settings chooses which strike
+  comes out as velocity 64, from 5 to 121. The firmware bends every strike's
+  velocity through that point, from 0 to 127, smoothly and always rising: a
+  higher point makes playing softer, a lower one louder. As the firmware
+  comes, the point is 64 and every velocity passes unchanged. If the keyboard
+  is set to send one fixed velocity for every strike, that velocity is not
+  bent.
 
-### The built-in program
+### Settings on the keyboard, built in
 
-- The built-in LittleFoot program is ours, in place of ROLI's. With its
-  default velocity range (1 to 127) it passes the firmware's velocity on
-  unchanged, since the curve is now in the firmware.
-- Its settings are changed on the keyboard itself, the velocity curve
-  included; see the [manual](docs/manual/).
-- A program you install on the keyboard still runs in place of the built-in
-  one, as in 1.3.9.
+- **No LittleFoot runtime.** The firmware runs no LittleFoot program: not
+  ROLI's built-in one, and not one loaded from ROLI's apps or from our script
+  loader. What our LittleFoot script did is now part of the firmware, written
+  in C: the settings on the keyboard, the lights, the four modes and their
+  MIDI.
+- **The same settings as our script**, on the same pages, plus page 4, the
+  velocity curve; see the [manual](docs/manual/). They are stored where the
+  script stored them, so settings made with the script stay.
+- **Smoother aftertouch and pitch bend.** The script moved each held key's
+  pressure and pitch bend towards the key's reading 50 times a second. The
+  firmware moves them with every scan of the keys, about a thousand times a
+  second, and sends a value only when it changes: up to 90 times a second
+  with one key held, less often the more keys are held, never less often
+  than the script. They also start moving 20 ms sooner after a strike. The
+  smoothing settings, pages 7 and 10, keep their meaning.

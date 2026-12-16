@@ -76,6 +76,31 @@
 #if LUMI_FIX_V14 && !LUMI_FIX_V11
 #error "LUMI_FIX_V14 bends V11's velocity"
 #endif
+/* c2.2.0 (owner, 2026-12-16; docs/fixes/v2-6.md): no LittleFoot VM; the owner's custom program,
+ * replacement/littlefoot/CustomRoliPianoM.littlefoot, native in the firmware (src/lumi_native.c,
+ * src/lumi_custom.c). Off by default, in the device image too, so that c1.4.0 and the stock
+ * replica stay byte for byte: the c2.2.0 build passes -DLUMI_FIX_NATIVE=1. */
+#ifndef LUMI_FIX_NATIVE
+#define LUMI_FIX_NATIVE 0
+#endif
+#ifdef LUMI_STOCK_EXACT
+#undef LUMI_FIX_NATIVE
+#define LUMI_FIX_NATIVE 0
+#endif
+/* With LUMI_FIX_NATIVE: each held key's pressure and bend every frame, slewed by the time since
+ * the last frame and sent when changed, thinned as more keys are held. Off: the program's own
+ * cadence, one press and one move every 20 held frames, as under the VM. */
+#ifndef LUMI_NATIVE_FRAME_RATE
+#define LUMI_NATIVE_FRAME_RATE LUMI_FIX_NATIVE
+#endif
+/* With LUMI_FIX_NATIVE: the program's own bugs fixed (docs/fixes/v2-6.md). Off: the program as
+ * the VM runs it. */
+#ifndef LUMI_NATIVE_SCRIPT_FIXES
+#define LUMI_NATIVE_SCRIPT_FIXES LUMI_FIX_NATIVE
+#endif
+#if (LUMI_NATIVE_FRAME_RATE || LUMI_NATIVE_SCRIPT_FIXES) && !LUMI_FIX_NATIVE
+#error "LUMI_NATIVE_FRAME_RATE and LUMI_NATIVE_SCRIPT_FIXES are parts of LUMI_FIX_NATIVE"
+#endif
 #ifndef LUMI_FIX_D2
 #define LUMI_FIX_D2 LUMI_FIX
 #endif

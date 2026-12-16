@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="394" viewBox="0 0 680 394" font-family="Helvetica, Arial, sans-serif">
+<defs><pattern id="unlit" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#efeeea"/><line x1="0" y1="0" x2="0" y2="6" stroke="#cdcbc4" stroke-width="2"/></pattern><linearGradient id="fade-33ff00-0088fe-e6e5e0"><stop offset="0.1" stop-color="#33ff00"/><stop offset="0.9" stop-color="#0088fe"/></linearGradient><linearGradient id="fade-33ff00-0000fe-e6e5e0"><stop offset="0.1" stop-color="#33ff00"/><stop offset="0.9" stop-color="#0000fe"/></linearGradient><linearGradient id="fade-33ff00-000000-e6e5e0"><stop offset="0.1" stop-color="#33ff00"/><stop offset="0.9" stop-color="#e6e5e0"/></linearGradient><linearGradient id="fade-ffff00-0088fe-e6e5e0"><stop offset="0.1" stop-color="#ffff00"/><stop offset="0.9" stop-color="#0088fe"/></linearGradient><linearGradient id="fade-ffff00-0000fe-e6e5e0"><stop offset="0.1" stop-color="#ffff00"/><stop offset="0.9" stop-color="#0000fe"/></linearGradient><linearGradient id="fade-ffff00-000000-e6e5e0"><stop offset="0.1" stop-color="#ffff00"/><stop offset="0.9" stop-color="#e6e5e0"/></linearGradient><linearGradient id="fade-0087fe-000000-e6e5e0"><stop offset="0.1" stop-color="#0087fe"/><stop offset="0.9" stop-color="#e6e5e0"/></linearGradient><linearGradient id="fade-0000fe-000000-e6e5e0"><stop offset="0.1" stop-color="#0000fe"/><stop offset="0.9" stop-color="#e6e5e0"/></linearGradient><linearGradient id="fade-55ffff-000000-e6e5e0"><stop offset="0.1" stop-color="#55ffff"/><stop offset="0.9" stop-color="#e6e5e0"/></linearGradient></defs><rect width="680" height="394" fill="#ffffff"/>
+<text x="16" y="30" font-size="17" text-anchor="start" fill="#222222" font-weight="bold">Octave buttons in play mode</text>
+<text x="16" y="55" font-size="12" text-anchor="start" fill="#222222">Both octave buttons show the same colours. They fade between a pitch colour and a pressure colour; with</text>
+<text x="16" y="72" font-size="12" text-anchor="start" fill="#222222">neither, they fade pale cyan. Set on page 10 of the settings, for each of the 4 modes.</text>
+<text x="410" y="92" font-size="12" text-anchor="middle" fill="#222222" font-weight="bold">pressure</text>
+<text x="16" y="110" font-size="12" text-anchor="start" fill="#222222" font-weight="bold">pitch</text>
+<text x="250" y="110" font-size="12" text-anchor="middle" fill="#222222">poly aftertouch</text>
+<text x="410" y="110" font-size="12" text-anchor="middle" fill="#222222">channel aftertouch</text>
+<text x="570" y="110" font-size="12" text-anchor="middle" fill="#222222">off</text>
+<text x="16" y="144" font-size="12" text-anchor="start" fill="#222222">MPE</text>
+<rect x="180" y="122" width="56" height="30" rx="5" fill="url(#fade-33ff00-0088fe-e6e5e0)" stroke="#555555" stroke-width="1"/>
+<text x="244" y="134" font-size="11" text-anchor="start" fill="#222222">#33ff00</text>
+<text x="244" y="148" font-size="11" text-anchor="start" fill="#222222">↔ #0088fe</text>
+<text x="180" y="168" font-size="10" text-anchor="start" fill="#666666" font-style="italic">default of mode 1</text>
+<rect x="340" y="122" width="56" height="30" rx="5" fill="url(#fade-33ff00-0000fe-e6e5e0)" stroke="#555555" stroke-width="1"/>
+<text x="404" y="134" font-size="11" text-anchor="start" fill="#222222">#33ff00</text>
+<text x="404" y="148" font-size="11" text-anchor="start" fill="#222222">↔ #0000fe</text>
+<rect x="500" y="122" width="56" height="30" rx="5" fill="url(#fade-33ff00-000000-e6e5e0)" stroke="#555555" stroke-width="1"/>
+<text x="564" y="134" font-size="11" text-anchor="start" fill="#222222">#33ff00</text>
+<text x="564" y="148" font-size="11" text-anchor="start" fill="#222222">↔ off</text>
+<text x="500" y="168" font-size="10" text-anchor="start" fill="#666666" font-style="italic">default of mode 4</text>
+<text x="16" y="206" font-size="12" text-anchor="start" fill="#222222">channel pitch bend</text>
+<rect x="180" y="184" width="56" height="30" rx="5" fill="url(#fade-ffff00-0088fe-e6e5e0)" stroke="#555555" stroke-width="1"/>
+<text x="244" y="196" font-size="11" text-anchor="start" fill="#222222">#ffff00</text>
+<text x="244" y="210" font-size="11" text-anchor="start" fill="#222222">↔ #0088fe</text>
+<rect x="340" y="184" width="56" height="30" rx="5" fill="url(#fade-ffff00-0000fe-e6e5e0)" stroke="#555555" stroke-width="1"/>
+<text x="404" y="196" font-size="11" text-anchor="start" fill="#222222">#ffff00</text>
+<text x="404" y="210" font-size="11" text-anchor="start" fill="#222222">↔ #0000fe</text>
+<rect x="500" y="184" width="56" height="30" rx="5" fill="url(#fade-ffff00-000000-e6e5e0)" stroke="#555555" stroke-width="1"/>
+<text x="564" y="196" font-size="11" text-anchor="start" fill="#222222">#ffff00</text>
+<text x="564" y="210" font-size="11" text-anchor="start" fill="#222222">↔ off</text>
+<text x="16" y="268" font-size="12" text-anchor="start" fill="#222222">off</text>
+<rect x="180" y="246" width="56" height="30" rx="5" fill="url(#fade-0087fe-000000-e6e5e0)" stroke="#555555" stroke-width="1"/>
+<text x="244" y="258" font-size="11" text-anchor="start" fill="#222222">#0087fe</text>
+<text x="244" y="272" font-size="11" text-anchor="start" fill="#222222">↔ off</text>
+<text x="180" y="292" font-size="10" text-anchor="start" fill="#666666" font-style="italic">default of mode 2</text>
+<rect x="340" y="246" width="56" height="30" rx="5" fill="url(#fade-0000fe-000000-e6e5e0)" stroke="#555555" stroke-width="1"/>
+<text x="404" y="258" font-size="11" text-anchor="start" fill="#222222">#0000fe</text>
+<text x="404" y="272" font-size="11" text-anchor="start" fill="#222222">↔ off</text>
+<rect x="500" y="246" width="56" height="30" rx="5" fill="url(#fade-55ffff-000000-e6e5e0)" stroke="#555555" stroke-width="1"/>
+<text x="564" y="258" font-size="11" text-anchor="start" fill="#222222">#55ffff</text>
+<text x="564" y="272" font-size="11" text-anchor="start" fill="#222222">↔ off</text>
+<text x="500" y="292" font-size="10" text-anchor="start" fill="#666666" font-style="italic">default of mode 3</text>
+<text x="16" y="325" font-size="12" text-anchor="start" fill="#222222">One fade cycle takes 2.6 s; for 2.4 s after power-on or a Mode press it runs four times as fast. MPE</text>
+<text x="16" y="342" font-size="12" text-anchor="start" fill="#222222">green #33ff00, channel pitch bend yellow #ffff00; poly aftertouch blue #0088ff, channel aftertouch deep</text>
+<text x="16" y="359" font-size="12" text-anchor="start" fill="#222222">blue #0000ff; neither: pale cyan #55ffff. Octave − is dark at the lowest octave (−4), Octave + at the</text>
+<text x="16" y="376" font-size="12" text-anchor="start" fill="#222222">highest (+5).</text>
+</svg>

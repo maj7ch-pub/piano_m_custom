@@ -43,10 +43,12 @@ static uint32_t get16(lumi_vm_call *c, uint32_t address)
     return lumi_vm_get(c, address, 2);
 }
 
+#if !LUMI_FIX_NATIVE /* the program's sequence number only */
 static uint32_t get32(lumi_vm_call *c, uint32_t address)
 {
     return lumi_vm_get(c, address, 4);
 }
+#endif
 
 static void set8(lumi_vm_call *c, uint32_t address, uint32_t value)
 {
@@ -166,6 +168,7 @@ static int command(reader *r)
     return 1;
 }
 
+#if !LUMI_FIX_NATIVE
 /* k writes of value from *i on, the end a 32-bit sum. */
 static void fill(lumi_vm_call *c, uint32_t *i, uint32_t k, uint32_t value)
 {
@@ -249,6 +252,7 @@ static int message(reader *r)
     lumi_vm_push_event(r->c, 0, a, b, d);
     return 1;
 }
+#endif
 
 /* Stock 0x0802A374: n bytes to the Nordic as F0 00 21 10 46 bytes F7, built in
  * its 0x180-byte frame: the bytes from 0, the message from 0x80. From 0x81
@@ -443,10 +447,14 @@ static int field(reader *r)
     switch (read_bits(r, 7)) {
     case 1:
         return command(r);
+#if !LUMI_FIX_NATIVE
     case 2:
         return program(r);
     case 3:
         return message(r);
+#else
+    /* c2.2.0 has no program to write or to message: the packet ends, as at an unknown type. */
+#endif
     case 4:
         return room(r, 6) && to_nordic_message(r);
     case 0x10:

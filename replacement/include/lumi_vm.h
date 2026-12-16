@@ -34,6 +34,8 @@
 
 #include "lumi_chord.h"
 #include "lumi_config.h"
+#include "lumi_custom.h"
+#include "lumi_fix.h"
 #include "lumi_keys.h"
 #include "lumi_midi_in.h"
 #include "lumi_midi_out.h"
@@ -99,10 +101,17 @@ typedef struct {
     /* Not stock's: the context and the object's fields keep a run's
      * accesses inside the image (lumi_vm.c, fits()). */
     uint8_t sane;
+#if !LUMI_FIX_NATIVE
     int16_t id[LUMI_VM_NATIVES];  /* the native table's ids, from stock's hash */
     /* The table's argument counts and return types, from the signatures. */
     uint8_t arguments[LUMI_VM_NATIVES];
     uint8_t returns[LUMI_VM_NATIVES];
+#else
+    /* c2.2.0: no VM, so no native table. The owner's program runs natively (src/lumi_custom.c)
+     * on this state; the image keeps the VM's display, events and flags, which the other
+     * modules read. */
+    lumi_custom custom;
+#endif
 } lumi_vm;
 
 /* Stock's state after its constructors, before they load the program

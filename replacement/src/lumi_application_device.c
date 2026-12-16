@@ -16,10 +16,14 @@
  *
  * The constructor reads the settings sectors as memory, and GPIOB's BSRR
  * through the boot bus. The built-in program is a link-time input.
+ *
+ * c2.2.0 (LUMI_FIX_NATIVE) has no VM and no built-in program: no native names
+ * and no program bytes are served, and the constructor gets none.
  */
 #include "lumi_application_state.h"
 #include "lumi_config_shared.h"
 #include "lumi_construct.h"
+#include "lumi_fix.h"
 #include "lumi_vm_core.h"
 
 #include <stddef.h>
@@ -28,10 +32,15 @@
 #error "lumi_application_device.c requires ARM Thumb"
 #endif
 
+#if !LUMI_FIX_NATIVE
 /* Stock's built-in LittleFoot program, 0x08031B6E, or the program the build
  * compiles instead (build_application.py --program). Not in the source tree:
  * the build supplies it. */
 extern const uint8_t lumi_device_builtin[LUMI_VM_BUILTIN_SIZE];
+#define BUILTIN lumi_device_builtin
+#else
+#define BUILTIN NULL
+#endif
 
 /* From the linker script: .data's load address and bounds, .bss's bounds. */
 extern const uint32_t lumi_data_load[];
@@ -56,6 +65,7 @@ static const char names[] = "Block Config 0\0BFS1\0littlefoot_v1";
 static const char null_tag[] = "NUL";
 static const uint8_t key_header[16] = {0, 5, 10, 15, 0, 5, 10, 15, 0, 5, 10, 15, 0, 5, 10, 15};
 
+#if !LUMI_FIX_NATIVE
 /* What stock's constructor registers for native i (record VM_TABLE + 12 i):
  * its name, in the blob at NATIVE_NAMES in index order (lumi_vm_native_name's
  * names), and stock's function. */
@@ -113,6 +123,7 @@ static int native_name(uint32_t address, uint8_t *byte)
     *byte = (uint8_t)*name;
     return 1;
 }
+#endif
 
 /* A byte of stock's application flash: 0 when no source-built table holds it. */
 static int stock_flash(uint32_t address, uint8_t *byte)
@@ -123,14 +134,18 @@ static int stock_flash(uint32_t address, uint8_t *byte)
         *byte = lumi_config_defaults_byte(k);
     else if ((k = address - NAMES) < sizeof names)
         *byte = (uint8_t)names[k];
+#if !LUMI_FIX_NATIVE
     else if (address - NATIVE_NAMES < NATIVE_NAMES_END - NATIVE_NAMES)
         return native_name(address, byte);
+#endif
     else if ((k = address - NULL_TAG) < sizeof null_tag - 1)
         *byte = (uint8_t)null_tag[k];
     else if ((k = address - KEY_HEADER) < sizeof key_header)
         *byte = key_header[k];
+#if !LUMI_FIX_NATIVE
     else if ((k = address - LUMI_VM_BUILTIN) < LUMI_VM_BUILTIN_SIZE)
         *byte = lumi_device_builtin[k];
+#endif
     else if ((k = address - (STORE_VTABLE + 4)) < 4)
         *byte = (uint8_t)(PROGRAM_METHOD >> (8 * k));
     else
@@ -310,7 +325,7 @@ static const lumi_boot_env boot_env = {
 /* Stock's constructor: the settings sectors as memory. */
 static int construct(void)
 {
-    return lumi_application_construct(&boot_bus, lumi_device_builtin, (const volatile uint8_t *)0x08004000u);
+    return lumi_application_construct(&boot_bus, BUILTIN, (const volatile uint8_t *)0x08004000u);
 }
 
 const lumi_application_binding lumi_application = {

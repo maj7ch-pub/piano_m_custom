@@ -26,7 +26,7 @@
   .tabs a { color: var(--maj7-text); text-decoration: none; padding-bottom: 10px;
             border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs a:hover { color: var(--maj7-ink); }
-  .tabs a[aria-current=page] { color: var(--maj7-accent); border-bottom-color: var(--maj7-accent); }
+  .tabs a[aria-current] { color: var(--maj7-accent); border-bottom-color: var(--maj7-accent); }
   h1 { font-family: var(--maj7-serif); font-style: italic; font-weight: 400; font-size: 2.2rem; line-height: 1.2;
        margin: 1.6rem 0 0.3rem; }
   h2 { font-size: 1.3rem; margin-top: 2.2rem; }
@@ -43,7 +43,6 @@
   input[type=file]::file-selector-button { font: 600 0.95rem var(--maj7-sans); padding: 0.5rem 1.2rem; margin-right: 0.8rem; border-radius: 6px; border: 1px solid var(--maj7-muted); background: transparent; color: var(--maj7-ink); cursor: pointer; }
   [hidden] { display: none !important; }
   fieldset { border: 0; padding: 0; margin: 0.6rem 0; display: flex; gap: 1.4rem; flex-wrap: wrap; }
-  fieldset.stack { flex-direction: column; gap: 0.3rem; }
   .row { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin: 0.6rem 0; }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; font-size: 0.9rem; }
   dt { color: var(--maj7-muted); }
@@ -64,10 +63,11 @@
   <a href="./" aria-current="page">Installer</a>
 </maj7-header>
 <div class="page">
-<nav class="tabs" aria-label="ROLI Piano M"><a href="../../">Overview</a> <a href="./" aria-current="page">Installer</a> <a href="../../docs/manual/">Manual</a> <a href="../../changes/">Changes</a></nav>
+<nav class="tabs" aria-label="ROLI Piano M"><a href="../../">Overview</a> <a href="../../stock/">Stock behaviour</a> <a href="../../new/">New behaviour</a> <a href="./" aria-current="page">Installer</a> <a href="../../changes/">Changes</a></nav>
 <main>
 <h1>ROLI Piano M firmware installer</h1>
-<p class="note">Unofficial; not made or supported by ROLI. For the Piano M, formerly called the LUMI Keys BLOCK, over USB or Bluetooth.</p>
+<p class="note">Unofficial; not made or supported by ROLI. For the Piano M, formerly called the LUMI Keys BLOCK, over USB or Bluetooth.
+  Our LittleFoot script, for stock behaviour only, has its own page: the <a href="script/">script loader</a>.</p>
 
 <h2>Before you start</h2>
 <ul>
@@ -92,9 +92,9 @@
 </ul>
 
 <h2>1. Choose the firmware package</h2>
-<p>Download one first: <a href="../../packages/lumi-app-only-c2.1.0-inofficial.syx" download>c2.1.0-inofficial</a> (v2)
-  or <a href="../../packages/lumi-app-only-c1.4.0-inofficial.syx" download>c1.4.0-inofficial</a> (fixed stock).
-  The <a href="../../#the-two-firmwares">overview</a> says how they differ.</p>
+<p>Download one first: <a href="../../packages/lumi-app-only-c1.4.0-inofficial.syx" download>c1.4.0-inofficial</a>
+  for <a href="../../stock/">stock behaviour</a>, or <a href="../../packages/lumi-app-only-c2.2.0-inofficial.syx" download>c2.2.0-inofficial</a>
+  for <a href="../../new/">new behaviour</a>. The <a href="../../#two-behaviours">overview</a> says how they differ.</p>
 <div class="row"><input type="file" id="package" accept=".syx"></div>
 <dl id="package-info" hidden>
   <dt>Version line</dt><dd id="info-version"></dd>
@@ -109,7 +109,7 @@
   <label><input type="radio" name="transport" value="bluetooth"> Bluetooth</label>
 </fieldset>
 <div id="usb-panel">
-  <p class="note">The browser asks once whether this page may control your MIDI devices. The page sends nothing until you press Check, Install or Load script.</p>
+  <p class="note">The browser asks once whether this page may control your MIDI devices. The page sends nothing until you press Check or Install.</p>
   <div class="row">
     <button id="connect">Allow MIDI access</button>
     <span id="connected" hidden>
@@ -134,28 +134,6 @@
 </div>
 <progress id="progress" value="0" max="1"></progress>
 <p id="status" class="status" role="status" aria-live="polite">Choose a package and a connection to begin.</p>
-
-<h2>4. Load a script (optional)</h2>
-<p>The keyboard runs a small program, a LittleFoot script, that turns your playing into MIDI and lights its keys.
-  This project's script also lets you change its settings on the keyboard itself, without a computer: see the
-  <a href="../../docs/manual/">manual</a>.</p>
-<ul>
-  <li>Firmware c2.1.0-inofficial has the v2 script built in. But a script saved on the keyboard earlier, from
-    ROLI's apps or from this page, runs instead of the built-in one; load the v2 script here to be sure. A v2
-    script saved from this page before c2.1.0 has no velocity curve page: load it again.</li>
-  <li>With c1.4.0-inofficial or ROLI's own 1.3.9, load the original script. It has the same settings but the
-    velocity curve page, which needs c2.1.0.</li>
-  <li>Over USB only, on the port chosen in step 2, and one keyboard at a time: not joined to another keyboard.</li>
-  <li>It takes a few seconds. The keyboard stores the script and keeps it when switched off.</li>
-</ul>
-<fieldset class="stack">
-  <legend hidden>Script</legend>
-  <label><input type="radio" name="script" value="v2" checked> v2 script, for c2.1.0-inofficial (straight velocity line, with the velocity curve page)</label>
-  <label><input type="radio" name="script" value="cubic"> Original script, for c1.4.0-inofficial and ROLI's 1.3.9 (cubic velocity curve)</label>
-</fieldset>
-<div class="row"><button id="load-script">Load script</button></div>
-<progress id="script-progress" value="0" max="1"></progress>
-<p id="script-status" class="status" role="status" aria-live="polite">Over USB: allow MIDI access and choose the keyboard's port in step 2.</p>
 
 <h2>If something goes wrong</h2>
 <ul>
