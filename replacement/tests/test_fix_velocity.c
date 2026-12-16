@@ -304,6 +304,85 @@ static void test_v11_curves(void)
 }
 #endif
 
+#if LUMI_FIX_V14
+/* The curve as real numbers: two quadratics, 0 -> 0, mark -> 64, 127 -> 127, slope 1 at the mark. */
+static double v14_real(double v, double m)
+{
+    double u = 127.0 - v, n = 127.0 - m;
+
+    if (v < m)
+        return v * (128.0 - m) / m + v * v * (m - 64.0) / (m * m);
+    return 127.0 - (u * (126.0 - n) / n + u * u * (n - 63.0) / (n * n));
+}
+
+static void test_v14_curve(void)
+{
+    unsigned int m, v, previous, out, k, strike, on_curve;
+    lumi_keys_result result;
+    const lumi_keys_event *event;
+
+    /* Every mark and velocity: outside 1..126 and at 64 the velocity itself; else 1..127,
+     * rising, 64 at the mark and 127 at 127, the real curve rounded to the nearest (1 below),
+     * and on one side of the straight line: softer with the mark above 64, louder below. */
+    for (m = 0; m <= 255; ++m) {
+        previous = 1;
+        for (v = 1; v <= 127; ++v) {
+            out = lumi_keys_velocity_curve((uint8_t)v, (uint8_t)m);
+            if (m < 1 || m > 126 || m == 64) {
+                assert(out == v);
+                continue;
+            }
+            assert(out >= 1 && out <= 127 && out >= previous);
+            assert(v != m || out == 64);
+            assert(v != 127 || out == 127);
+            {
+                const double real = v14_real((double)v, (double)m), off = (double)out - real;
+
+                assert(out == 1 ? real < 1.5 : off <= 0.5 + 1e-9 && off >= -0.5 - 1e-9);
+            }
+            assert(m > 64 ? out <= v : out >= v);
+            previous = out;
+        }
+    }
+    /* The extreme marks the program sets, from its keys 1 and 22, and a soft and a loud one. */
+    assert(lumi_keys_velocity_curve(5, 5) == 64 && lumi_keys_velocity_curve(121, 121) == 64);
+    assert(lumi_keys_velocity_curve(1, 121) == 1 && lumi_keys_velocity_curve(126, 5) == 127);
+    assert(lumi_keys_velocity_curve(64, 80) < 64 && lumi_keys_velocity_curve(64, 48) > 64);
+
+    /* In the engine: the note-on and the program's strike carry the bent velocity, the
+     * diagnostic V13's; the fixed velocity is not bent. */
+    start();
+    strike = flat(2, v11_white[3]);
+    assert(strike == 60 && lift(2, 0) > 0);
+    for (m = 0; m <= 127; ++m) {
+        engine.config.velocity_mark = (uint8_t)m;
+        on_curve = lumi_keys_velocity_curve(60, (uint8_t)m);
+        assert(flat(2, v11_white[3]) == on_curve);
+        assert(engine.key[2].velocity == on_curve && engine.key[2].velocity_diagnostic.mapped == 60.0f);
+        assert(lift(2, 0) > 0);
+    }
+    engine.config.velocity_mark = 100;
+    for (k = 0; k < 24; ++k) {
+        assert(flat(k, 51) == 1 && lift(k, 0) > 0);
+        assert(flat(k, 3374.0f) == 127 && lift(k, 0) > 0);
+    }
+    engine.config.key_handler = LUMI_KEYS_HANDLER_LITTLEFOOT;
+    set(2, v11_white[3], v11_white[3], v11_white[3]);
+    for (k = 0, event = NULL; k < 6 && event == NULL; ++k) {
+        result = step();
+        event = find(&result, 2, LUMI_KEYS_KEY_STRIKE);
+    }
+    assert(event != NULL && event->value[1] == lumi_keys_velocity_curve(60, 100));
+    assert(event->mapped_velocity == 60.0f);
+    engine.config.key_handler = LUMI_KEYS_HANDLER_DEFAULT;
+    start();
+    engine.config.velocity_mark = 100;
+    engine.config.fixed_velocity = 1;
+    engine.config.fixed_velocity_value = 77;
+    assert(flat(3, 300) == 77 && lift(3, 0) > 0);
+}
+#endif
+
 static void test_v8_hold(void)
 {
     unsigned int stock, at_10, i;
@@ -352,6 +431,10 @@ int main(void)
 #if LUMI_FIX_V12
     test_v11_curves();
     puts("fix_velocity: V6 V7 V8 V11 V12 pass");
+#elif LUMI_FIX_V14
+    test_v11_curves();
+    test_v14_curve();
+    puts("fix_velocity: V6 V7 V8 V11 V13 V14 pass");
 #elif LUMI_FIX_V13
     test_v11_curves();
     puts("fix_velocity: V6 V7 V8 V11 V13 pass");

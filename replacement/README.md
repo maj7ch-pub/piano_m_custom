@@ -21,11 +21,11 @@ reproduces, and some point to research notes that are not published.
 - `tests/`: host unit tests, one `test_lumi_*.c` per module and one
   `test_fix_*.c` per group of fixes.
 - `tools/`: the image build (`build_application.py`) and the test runners.
-- `littlefoot/`: the two scripts: `CustomRoliPianoM.littlefoot` (v2's, built
-  into c2.0.0-inofficial as `CustomRoliPianoM.bin`, compiled, which this
-  repository does not hold) and
+- `littlefoot/`: the two scripts: `CustomRoliPianoM.littlefoot` (v2's, with
+  the velocity curve page, built into c2.1.0-inofficial as
+  `CustomRoliPianoM.bin`, compiled, which this repository does not hold) and
   `CustomRoliPianoM.cubic.littlefoot` (the original, with the velocity curve in
-  the script).
+  the script and no curve page).
 - `m1/`: an early minimal application (clocks, the link's heartbeat, the
   version reply), kept as a build and link check; not part of the firmware
   and never run on a keyboard.
@@ -42,7 +42,9 @@ Fixes marked `LUMI_FIX_HELD` are written and tested but not in the released
 images.
 
 c1.4.0-inofficial is the device image with the velocity switches V6, V7 and V8
-off (and so V11 and V13, which need them); c2.0.0-inofficial has them on.
+off (and so V11, V13 and V14, which need them); c2.1.0-inofficial has them on.
+V14 is the velocity curve page's curve: the firmware bends V13's velocity
+through the mark the script stores in config 76.
 
 ## Build
 

@@ -1300,6 +1300,20 @@ static void test_config(void)
     setting(&table, 24)->value = 0x7FFFFFFF;
     setting(&table, 22)->value = -0x7FFFFFFF;
     assert(lumi_store_chord_config(&table, &chord) == LUMI_KEYS_OK && chord.chord == 0x7FFFFFFF);
+#if LUMI_FIX_V14
+    /* V14: config 76, the program's velocity curve, into the key engine; 0 by default. A value
+     * outside the byte is the byte's end with the clamp, and no curve without it: neither
+     * stops the application. */
+    lumi_config_table_reset(&table);
+    assert(lumi_store_keys_config_live(&table, &config) == LUMI_KEYS_OK && config.velocity_mark == 0);
+    setting(&table, 76)->value = 98;
+    assert(lumi_store_keys_config_live(&table, &config) == LUMI_KEYS_OK && config.velocity_mark == 98);
+    assert(stock.keys_config(&table, &other) == LUMI_KEYS_OK && other.velocity_mark == 98);
+    setting(&table, 76)->value = 300;
+    assert(fixed.keys_config(&table, &config) == LUMI_KEYS_OK && config.velocity_mark == 255);
+    assert(stock.keys_config(&table, &other) == LUMI_KEYS_OK && other.velocity_mark == 0);
+    assert(lumi_keys_velocity_curve(60, config.velocity_mark) == 60);
+#endif
 }
 
 int main(void)

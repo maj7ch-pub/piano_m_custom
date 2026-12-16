@@ -83,7 +83,8 @@ for name in FIX_TESTS:
 # A fix test built once more with some switches off: (test, its name, the flags).
 FIX_VARIANTS = [("test_fix_velocity", "test_fix_velocity_v2_1", ["-DLUMI_FIX_V11=0"]),
                 ("test_fix_velocity", "test_fix_velocity_v2_2", ["-DLUMI_FIX_V13=0"]),
-                ("test_fix_velocity", "test_fix_velocity_v2_3", ["-DLUMI_FIX_V12=1"])]
+                ("test_fix_velocity", "test_fix_velocity_v2_3", ["-DLUMI_FIX_V12=1"]),
+                ("test_fix_velocity", "test_fix_velocity_v2_4", ["-DLUMI_FIX_V14=0"])]
 for test, name, _ in FIX_VARIANTS:
     TESTS[name] = TESTS[test]
 for sources in TESTS.values():

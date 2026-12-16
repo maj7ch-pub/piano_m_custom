@@ -3,6 +3,11 @@
 </metadata>
 */
 
+/* The heap holds the arrays and 4 bytes, the least the compiler takes: nothing here calls the
+   heap natives, and the default free heap of 512 bytes would leave the velocity curve page no
+   room in a block's 7,200 bytes. */
+#heapsize: 4
+
 /* NOTE TO SELF: Global const int's do not take up memory -> compiler replaces values in place probably. */
 
 const int configItemId_midiStartChannel = 0; 
@@ -54,7 +59,7 @@ const int configItemId_user8 = 72; // mode 0 channel / poly AT
 const int configItemId_user9 = 73; // mode 1 channel / poly AT
 const int configItemId_user10 = 74; // mode 2 channel / poly AT
 const int configItemId_user11 = 75; // mode 3 channel / poly AT
-// const int configItemId_user12              = 76;
+const int configItemId_user12 = 76; // velocity curve: the velocity that comes out as 64 (0: unset, 64)
 // const int configItemId_user13              = 77;
 // const int configItemId_user14              = 78;
 // const int configItemId_user15              = 79;
@@ -119,6 +124,10 @@ const int configItemId_mode0_channel_or_polyAT = configItemId_user8;
 const int configItemId_mode1_channel_or_polyAT = configItemId_user9;
 const int configItemId_mode2_channel_or_polyAT = configItemId_user10;
 const int configItemId_mode3_channel_or_polyAT = configItemId_user11;
+
+/* The v2 firmware bends every struck velocity by this curve before keyStrike sees it
+   (LUMI_FIX_V14): 0 -> 0, mark -> 64, 127 -> 127. */
+const int configItemId_user_velCurve = configItemId_user12;
 
 const int numKeys = 24;
 
@@ -369,6 +378,7 @@ void initialise()
     setLocalConfigActiveState(configItemId_user_maxPBend, true, true);
     setLocalConfigItemRange(configItemId_user_throttlePBend, 0, 24);
     setLocalConfigActiveState(configItemId_user_throttlePBend, true, true);
+    setLocalConfigActiveState(configItemId_user_velCurve, true, true);
 
     // set our defaults. If never set, these are 0.
 
@@ -998,17 +1008,37 @@ void displayOctaveButtons()
 
 
 int configPageCursor;
-const int numConfigPages = 10;
+const int numConfigPages = 11;
 const int configPageBrightness = 0;
 const int configPageVelocityL = 1;
 const int configPageVelocityU = 2;
-const int configPagePressureL = 3;
-const int configPagePressureU = 4;
-const int configPagePressureD = 5;
-const int configPagePitchBendL = 6;
-const int configPagePitchBendU = 7;
-const int configPagePitchBendD = 8;
-const int configPageModeSettings = 9;
+const int configPageVelocityCurve = 3;
+const int configPagePressureL = 4;
+const int configPagePressureU = 5;
+const int configPagePressureD = 6;
+const int configPagePitchBendL = 7;
+const int configPagePitchBendU = 8;
+const int configPagePitchBendD = 9;
+const int configPageModeSettings = 10;
+
+/* The velocity curve page: key i stands for the struck velocity keyVelocity(i), from 0 at the
+   lowest key to 127 at the highest, 64 at the middle C (key 12). */
+int keyVelocity(int key)
+{
+    return key < 12 ? (16 * key + 1) / 3 : 64 + (63 * (key - 12) + 5) / 11;
+}
+
+/* The firmware's curve (LUMI_FIX_V14), the same integers: two quadratics, 0 -> 0 up to
+   mark -> 64 and on to 127 -> 127, both with slope 1 at the mark, so it rises monotonically and
+   is the identity at mark 64. */
+int velocityCurve(int v, int mark)
+{
+    if (v < mark)
+        return (v * ((128 - mark) * mark + (mark - 64) * v) + mark * mark / 2) / (mark * mark);
+    int u = 127 - v;
+    int n = 127 - mark;
+    return 127 - (u * ((126 - n) * n + (n - 63) * u) + n * n / 2) / (n * n);
+}
 
 //
 void initiateConfigArming()
@@ -1109,7 +1139,28 @@ int configValueToKeyIndex(int configValue, int minv, int maxv)
 void renderConfigPage(int handleKeyStrikeIndex)
 {
 
-    if (configPageCursor < configPageModeSettings) {
+    if (configPageCursor == configPageVelocityCurve) {
+        /* Each key as bright as the curve makes its velocity, from off to magenta; the key
+           pressed becomes the mark, the velocity that comes out as 64. The end keys cannot be
+           it: the mark goes to their neighbours. */
+        configPaintSawtoothWave = false;
+        if (handleKeyStrikeIndex > -1)
+        {
+            setLocalConfig(configItemId_user_velCurve, keyVelocity(clamp(1, 22, handleKeyStrikeIndex)));
+            sendConfigItemToCluster(configItemId_user_velCurve);
+        }
+        int mark = getLocalConfig(configItemId_user_velCurve);
+        if (mark < 1 || mark > 126)
+            mark = 64;
+        for (int i = 0; i < numKeys; ++i)
+        {
+            int v = keyVelocity(i);
+            if (v <= mark)
+                configPaintBlinkingKeyIndex = i;
+            fillPixel(blendARGB(0xff000000, changeAlpha(0xffff00ff, (velocityCurve(v, mark) * 255) / 127)), i, 0);
+        }
+        configPaintBlinkingKeyColor = 0xffff00ff;
+    } else if (configPageCursor < configPageModeSettings) {
         int lowerValue, upperValue, color, lowerBound, upperBound;
         int blinkLowerOrUpper;
         int setConfigIdLower;

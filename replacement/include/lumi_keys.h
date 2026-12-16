@@ -76,6 +76,11 @@ typedef struct {
     uint8_t channel_end;        /* config 1: mode 0's last channel, one-based 1..16 */
     uint8_t mpe_members;        /* config 9: mode 1's member channels, 1..15 */
     uint8_t mpe_zone;           /* config 40: mode 1, 0 lower (from channel 2), 1 upper (to 15) */
+#if LUMI_FIX_V14
+    /* Config 76, the program's user item 12: the velocity the curve bends to 64, 1..126; any
+     * other value (0, never set) leaves the velocity as it is. */
+    uint8_t velocity_mark;
+#endif
 } lumi_keys_config;
 
 /* Stock's note-channel allocator: the next free channel after the last one
@@ -155,6 +160,14 @@ typedef struct {
  * variant default 7 is the .data value; stock main replaces it from GPIO straps.
  */
 void lumi_keys_config_defaults(lumi_keys_config *config);
+
+#if LUMI_FIX_V14
+/* LUMI_FIX_V14: a struck velocity 1..127 bent through 0 -> 0, mark -> 64, 127 -> 127, by two
+ * quadratics that meet at the mark with slope 1, rounded to the nearest and kept at 1 or more:
+ * rising, and the velocity itself at mark 64. A mark outside 1..126 leaves the velocity as it
+ * is. The owner's program draws the same integers on its velocity curve page. */
+uint8_t lumi_keys_velocity_curve(uint8_t velocity, uint8_t mark);
+#endif
 
 /* Returns a LUMI_KEYS_* status. Output is unchanged on failure. References are
  * volatile startup values, not the device's saved calibration. Per-key initial

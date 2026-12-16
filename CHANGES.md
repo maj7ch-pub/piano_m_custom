@@ -6,8 +6,10 @@ the Bluetooth chip's firmware and the bootloaders stay as they are.
 - **c1.4.0-inofficial**: 1.3.9 with its bugs fixed. Velocity works as in 1.3.9
   (apart from one fix for very hard strikes), and ROLI's built-in program is
   kept.
-- **c2.0.0-inofficial**: everything in c1.4.0, plus new velocity and release
-  handling, and our own built-in program in place of ROLI's.
+- **c2.1.0-inofficial**: everything in c1.4.0, plus new velocity and release
+  handling, a velocity curve you set on the keyboard, and our own built-in
+  program in place of ROLI's. It replaces c2.0.0-inofficial, which had all
+  of this but the velocity curve.
 
 Neither is made or supported by ROLI. Settings are stored in the same format
 as in 1.3.9, so a keyboard can go back to ROLI's firmware and forward again.
@@ -141,7 +143,7 @@ the keyboard.
 - Needless work in every key scan is gone: each scan frame takes 27 to 55 µs
   less.
 
-## v2 only (c2.0.0-inofficial)
+## v2 only (c2.1.0-inofficial)
 
 Everything above, plus the following.
 
@@ -171,13 +173,22 @@ Everything above, plus the following.
   That is gone. The curve is tuned for sensitivity 48, which the built-in
   program sets; another value bends it louder or softer, as in 1.3.9, within
   1 to 127.
+- **Your own velocity curve** (new in c2.1.0). Page 4 of the built-in
+  program's settings chooses which strike comes out as velocity 64, from 5
+  to 121. The firmware bends every strike's velocity through that point,
+  from 0 to 127, smoothly and always rising: a higher point makes playing
+  softer, a lower one louder. As the firmware comes, the point is 64 and
+  every velocity passes unchanged, as in c2.0.0. If the keyboard is set to
+  send one fixed velocity for every strike, that velocity is not bent. The
+  point is kept as a program's user setting 12: another program that uses
+  that setting for something else bends the velocity too.
 
 ### The built-in program
 
 - The built-in LittleFoot program is ours, in place of ROLI's. With its
   default velocity range (1 to 127) it passes the firmware's velocity on
   unchanged, since the curve is now in the firmware.
-- Its settings are changed on the keyboard itself; see the
-  [manual](docs/manual/).
+- Its settings are changed on the keyboard itself, the velocity curve
+  included; see the [manual](docs/manual/).
 - A program you install on the keyboard still runs in place of the built-in
   one, as in 1.3.9.

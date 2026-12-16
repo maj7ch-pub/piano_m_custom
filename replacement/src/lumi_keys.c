@@ -95,9 +95,33 @@ void lumi_keys_config_defaults(lumi_keys_config *config)
 {
     const lumi_keys_config defaults = {2, 1, 64, 0, 127, 127, 127, 0, 0, 0, 0, 0, 7,
                                        1, 1, 127, 127, 0, 48, 1, 1, LUMI_KEYS_HANDLER_DEFAULT,
-                                       16, 15, 0};
+                                       16, 15, 0
+#if LUMI_FIX_V14
+                                       , 0 /* no curve */
+#endif
+                                       };
     copy_config(config, &defaults);
 }
+
+#if LUMI_FIX_V14
+uint8_t lumi_keys_velocity_curve(uint8_t velocity, uint8_t mark)
+{
+    int32_t v = velocity > 127 ? 127 : velocity, m = mark, n, u, out;
+
+    if (m < 1 || m > 126)
+        return velocity;
+    if (v < m) {
+        /* v (128 - m) / m + v^2 (m - 64) / m^2: 0 at 0, 64 at m, slope 1 at m. */
+        out = (v * ((128 - m) * m + (m - 64) * v) + m * m / 2) / (m * m);
+    } else {
+        /* The same from 127 down, in u = 127 - v and n = 127 - m: 127 at 127, 64 at m. */
+        u = 127 - v;
+        n = 127 - m;
+        out = 127 - (u * ((126 - n) * n + (n - 63) * u) + n * n / 2) / (n * n);
+    }
+    return (uint8_t)(out < 1 ? 1 : out);
+}
+#endif
 
 /* Stock 0x0802A026: lo..hi are set by the mode at each allocation. */
 static uint8_t allocate_channel(lumi_keys_channels *s, const lumi_keys_config *config, uint8_t note)
@@ -666,6 +690,10 @@ static int strike(lumi_keys *engine, unsigned int index, key_output *result,
     else {
         diagnostic.mapped = v11_velocity(index, key->peak, config->velocity_sensitivity);
         diagnostic.byte = (uint8_t)diagnostic.mapped;
+#if LUMI_FIX_V14
+        /* The program's curve on V13's velocity; the diagnostic keeps V13's as mapped. */
+        diagnostic.byte = lumi_keys_velocity_curve(diagnostic.byte, config->velocity_mark);
+#endif
     }
 #else
     else if (!lumi_stock_velocity_map(&key->curve, slope, config->velocity_sensitivity,

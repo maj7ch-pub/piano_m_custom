@@ -3,8 +3,8 @@
 Open-source firmware for the main processor of ROLI's **Piano M**, formerly
 called the **LUMI Keys BLOCK**: the part that reads the keys, lights them and
 speaks MIDI. It is a rewrite in C of ROLI's firmware 1.3.9, with its bugs
-fixed; v2 adds a new velocity response and a script whose settings you change
-on the keyboard itself.
+fixed; v2 adds a new velocity response and a script whose settings, your own
+velocity curve among them, you change on the keyboard itself.
 
 Not made, supported or endorsed by ROLI. Piano M, LUMI Keys and BLOCKS are
 ROLI's names. Installing firmware can go wrong; you do so at your own risk.
@@ -14,7 +14,7 @@ ROLI's names. Installing firmware can go wrong; you do so at your own risk.
 | Package | What it is |
 |---|---|
 | [`lumi-app-only-c1.4.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/lumi-app-only-c1.4.0-inofficial.syx) | **Fixed stock.** ROLI's 1.3.9, rebuilt from this source with the bugs we found fixed, and ROLI's own built-in script. |
-| [`lumi-app-only-c2.0.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/lumi-app-only-c2.0.0-inofficial.syx) | **v2.** The same fixes, plus a new velocity response and our script built in, with settings on the keyboard (see the [manual](docs/manual/)). |
+| [`lumi-app-only-c2.1.0-inofficial.syx`](https://maj7.ch/piano-m-custom/packages/lumi-app-only-c2.1.0-inofficial.syx) | **v2.** The same fixes, plus a new velocity response and our script built in, with settings on the keyboard, a velocity curve among them (see the [manual](docs/manual/)). It replaces c2.0.0-inofficial. |
 
 Download a package by its name. The packages are on the website only; the
 repository holds the source.
@@ -24,7 +24,7 @@ Both packages replace only the application of the keyboard's main processor.
 The Bluetooth chip's firmware and the bootloaders stay ROLI's and are left
 alone, so the keyboard can take a new package over Bluetooth even when the
 application does not start (below). Both were developed and tested on one
-LUMI Keys BLOCK and one Piano M. The c2.0.0-inofficial package itself has
+LUMI Keys BLOCK and one Piano M. The c2.1.0-inofficial package itself has
 not yet been installed on a keyboard; they ran a measuring build of the
 same firmware.
 
@@ -49,8 +49,8 @@ processor's application of a LUMI Keys.
 
 The keyboard runs a small program, a LittleFoot script, that turns your
 playing into MIDI and lights its keys. With our script you set the brightness,
-the velocity and pressure ranges, pitch bend and each mode's MIDI on the
-keyboard itself, without a computer: the **[manual](docs/manual/)** shows
+the velocity range and curve, the pressure range, pitch bend and each mode's
+MIDI on the keyboard itself, without a computer: the **[manual](docs/manual/)** shows
 how. The settings stay when the keyboard is switched off, with two
 exceptions the manual lists.
 
@@ -58,10 +58,11 @@ v2 has the script built in. A script saved on the keyboard earlier, from
 ROLI's apps or from the installer page, runs instead of the built-in one.
 Step 4 of the installer page loads and saves one of ours, over USB:
 
-- the **v2 script**, for c2.0.0-inofficial: the firmware shapes the velocity,
-  and the script maps it onto your velocity range in a straight line;
+- the **v2 script**, for c2.1.0-inofficial: the firmware shapes the velocity
+  and bends it by the curve you set, and the script maps it onto your
+  velocity range in a straight line;
 - the **original script**, for c1.4.0-inofficial and ROLI's 1.3.9: the same
-  settings, with the velocity curve in the script.
+  settings but the velocity curve page, with a fixed curve in the script.
 
 Both sources are in [replacement/littlefoot/](replacement/littlefoot/).
 
@@ -91,7 +92,7 @@ ROLI's and not part of this repository; ROLI's apps download it (in
 
 The update supplies ROLI's application, against which the build checks its
 own start-up, the packages' header lines and, for c1.4.0-inofficial, ROLI's
-built-in script. c2.0.0-inofficial also needs our script compiled,
+built-in script. c2.1.0-inofficial also needs our script compiled,
 `replacement/littlefoot/CustomRoliPianoM.bin`, which this repository does not
 hold: it has the source only. Built with clang 20.1.7 and zig 0.16.0, the
 packages come out byte for byte as published; the script says whether yours

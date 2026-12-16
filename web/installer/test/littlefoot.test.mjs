@@ -1,7 +1,8 @@
 // node --test web/installer/test/littlefoot.test.mjs
 // Files only: the keyboard here is a fake; nothing opens a MIDI port. The messages are compared
-// with scripts/littlefoot_upload.py's, which loaded both programs on both keyboards (2026-11-25,
-// 2026-12-01) and which scripts/littlefoot_offline_check.py ran against the firmware offline.
+// with scripts/littlefoot_upload.py's, which loaded both programs on both keyboards (the cubic one
+// 2026-11-25, v2's 2026-12-01, v2's with the velocity curve page 2026-12-16) and which
+// scripts/littlefoot_offline_check.py ran against the firmware offline.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -15,6 +16,7 @@ const VENV = join(ROOT, ".venv/bin/python");
 const PYTHON = process.env.PYTHON || (existsSync(VENV) ? VENV : "python3");
 const REFERENCE = join(ROOT, "web/installer/test/python_littlefoot_reference.py");
 const PROGRAMS = ["v2", "cubic"].map((name) => join(ROOT, `web/installer/programs/${name}.packets.txt`));
+const PACKETS = [50, 47]; // v2's with the velocity curve page, the cubic one
 const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 const python = (...args) => JSON.parse(execFileSync(PYTHON, [REFERENCE, ...args], { encoding: "utf8" }));
 
@@ -34,9 +36,9 @@ function topology(indices, connections = 0) {
 }
 
 test("the upload's messages are littlefoot_upload.py's, for both programs", () => {
-  for (const plan of PROGRAMS) {
+  for (const [k, plan] of PROGRAMS.entries()) {
     const groups = L.readPlan(readFileSync(plan, "utf8"));
-    assert.equal(groups.reduce((n, g) => n + g.length, 0), 47);
+    assert.equal(groups.reduce((n, g) => n + g.length, 0), PACKETS[k]);
     for (const [device, counter] of [[63, 0], [16, 0], [0, 0], [5, 5], [62, 1000], [1, 1023]]) {
       for (const save of [true, false]) {
         const mine = [...L.steps(groups, { device, counter, save })].filter(([kind]) => kind === "send").map(([, m]) => hex(m));
@@ -153,9 +155,9 @@ test("an upload sends littlefoot_upload.py's messages, with pings, and saves", a
 });
 
 test("a lost acknowledgement sends the group again", async () => {
-  const { keyboard, done } = run({ loseOnce: 3 });
+  const { groups, keyboard, done } = run({ loseOnce: 3 });
   await done;
-  assert.equal(keyboard.sent.filter((m) => fields(m)(0, 7) === 2).length, 49);
+  assert.equal(keyboard.sent.filter((m) => fields(m)(0, 7) === 2).length, PACKETS[0] + groups[3].length);
   assert.ok(keyboard.commands().includes(L.SAVE));
   assert.equal(keyboard.commands().at(-1), L.END_API);
 });

@@ -41,7 +41,7 @@ keyboard goes back to the program it has stored. Over USB only.
 The two programs are packet plans the LittleFoot compiler wrote, in
 `programs/`: `v2.packets.txt` from
 `replacement/littlefoot/CustomRoliPianoM.littlefoot` (built into
-c2.0.0-inofficial) and `cubic.packets.txt` from
+c2.1.0-inofficial, with the velocity curve page) and `cubic.packets.txt` from
 `CustomRoliPianoM.cubic.littlefoot` (for c1.4.0-inofficial and ROLI's 1.3.9).
 
 ## Bluetooth

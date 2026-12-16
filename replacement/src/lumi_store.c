@@ -1016,13 +1016,16 @@ static const uint8_t wanted_slot[256] = {
     [5] = 9,   [8] = 10,  [24] = 11, [13] = 12, [32] = 13, [3] = 14,  [41] = 15, [30] = 16,
     [1] = 17,  [9] = 18,  [40] = 19, [102] = 20, [103] = 21, [109] = 22, [110] = 23, [116] = 24,
     [117] = 25, [123] = 26, [124] = 27,
+#if LUMI_FIX_V14
+    [76] = 28, /* the program's velocity curve; ahead of 102 in the table, so the pass is as long */
+#endif
 };
 
 /* The first entry of each wanted id, from one pass over the table: what a search per id finds. */
 static void find_wanted(const lumi_config_table *table, const lumi_config_entry *found[WANTED_COUNT])
 {
     const lumi_config_entry *entry = table->entries, *end = entry + LUMI_CONFIG_ENTRIES;
-    unsigned int k, left = WANTED_COUNT - 4; /* 27 wanted ids */
+    unsigned int k, left = WANTED_COUNT - 4 + LUMI_FIX_V14; /* 27 wanted ids, 28 with V14 */
 
 #pragma clang loop unroll(full)
     for (k = 0; k < WANTED_COUNT; ++k)
@@ -1113,6 +1116,11 @@ static int keys_config(const lumi_config_table *table, lumi_keys_config *config,
           byte_of(f[18], 0, &next.mpe_members) &&
           byte_of(f[19], 0, &next.mpe_zone)))
         return LUMI_KEYS_INVALID;
+#if LUMI_FIX_V14
+    /* No entry, or one outside a byte with STORE_CONFIG off: no curve. */
+    next.velocity_mark = 0;
+    (void)byte_of(f[28], 0, &next.velocity_mark);
+#endif
     /* Byte-wise, as copy_config() in lumi_keys.c: no unaligned memcpy in the M4F link. */
     for (i = 0; i < sizeof next; ++i)
         ((uint8_t *)config)[i] = ((const uint8_t *)&next)[i];

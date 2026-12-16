@@ -68,6 +68,14 @@
 #if LUMI_FIX_V13 && (!LUMI_FIX_V11 || LUMI_FIX_V12)
 #error "LUMI_FIX_V13 replaces V11's tables, and V12's"
 #endif
+/* The owner's velocity curve page, 2026-12-16 (docs/fixes/v2-5.md). The config field it adds is
+ * there only in a build with it, so that the builds without it stay as they were. */
+#ifndef LUMI_FIX_V14 /* off with V13 off */
+#define LUMI_FIX_V14 LUMI_FIX_V13 /* V13's velocity bent by the program's curve: 0, config 76, 127 to 0, 64, 127 */
+#endif
+#if LUMI_FIX_V14 && !LUMI_FIX_V11
+#error "LUMI_FIX_V14 bends V11's velocity"
+#endif
 #ifndef LUMI_FIX_D2
 #define LUMI_FIX_D2 LUMI_FIX
 #endif
